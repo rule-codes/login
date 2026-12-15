@@ -76,8 +76,19 @@ Class: composition.
 - `Login.Code.Store.Coproduct.Owner` (typealias)
 - `Login.Code.Store.Coproduct.Prisms` (struct)
 - `Login.Code.Store.Embedding` (struct)
+- `Login.Code.Store.Embedding.Forget` (struct)
 - `Login.Code.Store.Embedding.Issue` (struct)
 - `Login.Code.Store.Embedding.Redeem` (struct)
+- `Login.Code.Store.Forget` (enum)
+- `Login.Code.Store.Forget.Application` (typealias)
+- `Login.Code.Store.Forget.Call` (typealias)
+- `Login.Code.Store.Forget.Failure` (typealias)
+- `Login.Code.Store.Forget.Function` (typealias)
+- `Login.Code.Store.Forget.Input` (struct)
+- `Login.Code.Store.Forget.Input.Parameters` (typealias)
+- `Login.Code.Store.Forget.Output` (typealias)
+- `Login.Code.Store.Forget.Owner` (typealias)
+- `Login.Code.Store.Forget.Returned` (typealias)
 - `Login.Code.Store.Issue` (enum)
 - `Login.Code.Store.Issue.Application` (typealias)
 - `Login.Code.Store.Issue.Call` (typealias)
@@ -108,6 +119,7 @@ Class: composition.
 
 ### `Login.Code.Store`
 
+- `forget(_:)`
 - `issue(_:to:at:)`
 - `redeem(_:for:at:)`
 
@@ -117,6 +129,7 @@ Class: composition.
 - `Login.Code.Store.Laws.attempt(_:)`
 - `Login.Code.Store.Laws.caseless(_:)`
 - `Login.Code.Store.Laws.expiry(_:)`
+- `Login.Code.Store.Laws.forgetting(_:)`
 - `Login.Code.Store.Laws.gap(_:)`
 - `Login.Code.Store.Laws.once(_:)`
 - `Login.Code.Store.Laws.replacement(_:)`

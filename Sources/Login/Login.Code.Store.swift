@@ -17,6 +17,8 @@ extension Login.Code {
                 for address: Email.Address,
                 at moment: Time.Instant
             ) async throws(Login.Code.Store.Failure) -> Login.Code.Redemption
+
+            func forget(_ address: Email.Address) async throws(Login.Code.Store.Failure)
         }
     }
 }

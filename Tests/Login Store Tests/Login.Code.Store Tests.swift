@@ -69,5 +69,10 @@
         func `addresses are apart`() async throws {
             #expect(try await Login.Code.Store.Laws.apart(Self.make))
         }
+
+        @Test
+        func `a forgotten address keeps no code and no count`() async throws {
+            #expect(try await Login.Code.Store.Laws.forgetting(Self.make))
+        }
     }
 #endif

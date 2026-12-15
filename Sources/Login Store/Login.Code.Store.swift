@@ -66,6 +66,12 @@
                         try Login.Code.Record.where { $0.address.eq(address) }.delete().execute(connection)
                         return .redeemed
                     }
+                },
+                forget: { input throws(Failure) in
+                    let address = input.address.address.lowercased()
+                    try await database.write(as: Failure.self) { connection throws(ISO.`9075`.Error) in
+                        try Login.Code.Record.where { $0.address.eq(address) }.delete().execute(connection)
+                    }
                 }
             )
         }

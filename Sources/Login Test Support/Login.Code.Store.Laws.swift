@@ -99,4 +99,21 @@ extension Login.Code.Store.Laws {
         _ = try await store.issue(code("ABCDEF"), to: address("alice@example.com"), at: start)
         return try await store.redeem(code("ABCDEF"), for: address("bob@example.com"), at: start + .seconds(1)) == .refused
     }
+
+    public static func forgetting(_ make: Make) async throws(Login.Code.Store.Failure) -> Bool {
+        let limited = Login.Code.Policy(
+            alphabet: Array("0123456789"),
+            length: 6,
+            lifetime: .seconds(900),
+            window: .init(span: .seconds(86_400), requests: 1, failures: 20)
+        )
+        let store = try await make(limited)
+        let alice = address("alice@example.com")
+        guard let one = limited.code("111111"), let two = limited.code("222222") else { return false }
+        _ = try await store.issue(one, to: alice, at: start)
+        try await store.forget(address("Alice@Example.com"))
+        let old = try await store.redeem(one, for: alice, at: start + .seconds(1))
+        let again = try await store.issue(two, to: alice, at: start + .seconds(2))
+        return old == .refused && again == .issued
+    }
 }
