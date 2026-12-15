@@ -1,0 +1,73 @@
+#if Store
+    import ISO_9075_Call_Level_Interface
+    import Login
+    import Login_Store
+    import Login_Test_Support
+    import SQL
+    import SQL_Migrations
+    import SQLite
+    import Testing
+
+    @Suite
+    struct `Login.Code.Store Tests` {
+        static let make: Login.Code.Store.Laws.Make = { policy throws(Login.Code.Store.Failure) in
+            do {
+                return try await Self.store(policy)
+            } catch {
+                throw .unavailable
+            }
+        }
+
+        static func store(_ policy: Login.Code.Policy) async throws -> Login.Code.Store {
+            let database = try SQLite.Database()
+            var migrator = SQL.Migrator<SQLite.Database>()
+            migrator.register("Login 1") { (connection: borrowing SQLite.Database.Connection) throws(ISO.`9075`.Error) in
+                for statement in Login.Code.Store.statements {
+                    _ = try connection.execute(statement.query)
+                }
+            }
+            try await migrator.migrate(database)
+            return Login.Code.Store(database: database, policy: policy)
+        }
+
+        @Test
+        func `a code redeems once`() async throws {
+            #expect(try await Login.Code.Store.Laws.once(Self.make))
+        }
+
+        @Test
+        func `a wrong code spends an attempt`() async throws {
+            #expect(try await Login.Code.Store.Laws.attempt(Self.make))
+        }
+
+        @Test
+        func `an expired code is refused`() async throws {
+            #expect(try await Login.Code.Store.Laws.expiry(Self.make))
+        }
+
+        @Test
+        func `a second request within the gap waits`() async throws {
+            #expect(try await Login.Code.Store.Laws.gap(Self.make))
+        }
+
+        @Test
+        func `a later request replaces the code`() async throws {
+            #expect(try await Login.Code.Store.Laws.replacement(Self.make))
+        }
+
+        @Test
+        func `the window limits requests`() async throws {
+            #expect(try await Login.Code.Store.Laws.window(Self.make))
+        }
+
+        @Test
+        func `an address ignores case`() async throws {
+            #expect(try await Login.Code.Store.Laws.caseless(Self.make))
+        }
+
+        @Test
+        func `addresses are apart`() async throws {
+            #expect(try await Login.Code.Store.Laws.apart(Self.make))
+        }
+    }
+#endif

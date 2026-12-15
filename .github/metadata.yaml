@@ -1,0 +1,2 @@
+description: Use this package on a server that logs people in with one or more factors: which factors it accepts, a pending login between the first and second factor, step-up for a sensitive action, recovery codes, an authenticator app, passkey challenges, codes sent by email and their store, and the values of an OAuth 2.0 provider.
+class: composition
