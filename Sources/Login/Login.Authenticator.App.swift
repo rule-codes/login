@@ -28,10 +28,10 @@ extension Login.Authenticator.App {
         }
     }
 
-    public func key(issuer: String, account: String) throws(Google.KeyUriFormat.Error) -> Google.KeyUriFormat.Key {
-        Google.KeyUriFormat.Key(
-            kind: .totp(period: Google.KeyUriFormat.Key.period),
-            label: try Google.KeyUriFormat.Label(issuer: issuer, account: account),
+    public func key(issuer: String, account: String) throws(Google.Key.URI.Format.Error) -> Google.Key.URI.Format.Key {
+        Google.Key.URI.Format.Key(
+            kind: .totp(period: Google.Key.URI.Format.Key.period),
+            label: try Google.Key.URI.Format.Label(issuer: issuer, account: account),
             secret: secret,
             issuer: issuer
         )
