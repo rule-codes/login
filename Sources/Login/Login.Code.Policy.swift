@@ -1,7 +1,7 @@
 internal import Byte
 public import Cardinal
 public import Email
-public import FIPS_180_4
+public import NIST_FIPS_180_4
 
 extension Login.Code {
     public struct Policy: Hashable, Sendable {

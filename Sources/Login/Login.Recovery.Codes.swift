@@ -1,7 +1,7 @@
 internal import ASCII
 internal import Byte
-public import FIPS_180_4
 internal import IETF_RFC_4648
+public import NIST_FIPS_180_4
 
 extension Login.Recovery {
     public struct Codes: Hashable, Sendable {

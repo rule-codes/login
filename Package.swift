@@ -52,7 +52,7 @@ let package = Package(
                 .product(name: "IETF RFC 6238", package: "ietf-rfc-6238"),
                 .product(name: "IETF RFC 6749", package: "ietf-rfc-6749"),
                 .product(name: "Interface", package: "interface"),
-                .product(name: "FIPS 180-4", package: "nist-fips-180-4"),
+                .product(name: "NIST FIPS 180-4", package: "nist-fips-180-4"),
                 .product(name: "NIST SP 800-63B", package: "nist-sp-800-63b"),
                 .product(name: "Secret", package: "secret"),
                 .product(name: "Time", package: "time"),
@@ -62,9 +62,9 @@ let package = Package(
             name: "Login Store",
             dependencies: [
                 .target(name: "Login"),
-                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
-                .product(name: "SQL", package: "sql"),
-                .product(name: "SQL Macros", package: "sql"),
+                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075", condition: .when(traits: ["Store"])),
+                .product(name: "SQL", package: "sql", condition: .when(traits: ["Store"])),
+                .product(name: "SQL Macros", package: "sql", condition: .when(traits: ["Store"])),
             ]
         ),
         .target(

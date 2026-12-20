@@ -1,5 +1,5 @@
 #if Store
-    internal import FIPS_180_4
+    internal import NIST_FIPS_180_4
     public import ISO_9075_Call_Level_Interface
     public import Login
     public import SQL

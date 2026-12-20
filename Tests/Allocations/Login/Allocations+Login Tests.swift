@@ -2,7 +2,7 @@
     import Benchmark
     import Cardinal
     import Email
-    import FIPS_180_4
+    import NIST_FIPS_180_4
     import Google_Key_Uri_Format
     import IETF_RFC_3986
     import IETF_RFC_6238
