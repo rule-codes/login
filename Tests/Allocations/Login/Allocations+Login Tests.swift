@@ -238,7 +238,7 @@
             var generator = Counted()
             let app = Login.Authenticator.App.enroll(using: &generator)
             Self.record("Login.Authenticator.App.key(issuer:account:)", expected: 0) {
-                do throws(Google.Key.URI.Format.Error) {
+                do throws(Google.KeyUriFormat.Error) {
                     Benchmark.consume(try app.key(issuer: "example", account: "a@example.com"))
                 } catch {}
             }
