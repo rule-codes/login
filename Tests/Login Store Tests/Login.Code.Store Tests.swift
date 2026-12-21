@@ -6,6 +6,7 @@
     import SQL
     import SQL_Migrations
     import SQLite
+    import SQLite_SQL
     import Testing
 
     @Suite(.timeLimit(.minutes(1)))
