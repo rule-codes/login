@@ -8,7 +8,7 @@
     import SQLite
     import Testing
 
-    @Suite
+    @Suite(.timeLimit(.minutes(1)))
     struct `Login.Code.Store Tests` {
         static let make: Login.Code.Store.Laws.Make = { policy throws(Login.Code.Store.Failure) in
             do {
