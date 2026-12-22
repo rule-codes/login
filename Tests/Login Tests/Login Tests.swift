@@ -1,5 +1,7 @@
 import Byte
 import Google_Key_Uri_Format
+import IETF_RFC_3986
+import IETF_RFC_6749
 import Login
 import Testing
 
@@ -207,5 +209,64 @@ struct `Login Tests` {
         let alice = try Email.Address("alice@example.com")
         #expect(policy.digest(code, for: alice) == policy.digest(code, for: try Email.Address("ALICE@example.com")))
         #expect(policy.digest(code, for: alice) != policy.digest(code, for: try Email.Address("bob@example.com")))
+    }
+
+    static func provider(_ credentials: Login.Provider.Credentials) throws -> Login.Provider {
+        Login.Provider(
+            name: "example",
+            endpoint: Login.Provider.Endpoint(
+                authorization: try IETF.RFC.`3986`.URI("https://example.com/authorize"),
+                token: try IETF.RFC.`3986`.URI("https://example.com/token"),
+                profile: try IETF.RFC.`3986`.URI("https://example.com/me")
+            ),
+            scope: try IETF.RFC.`6749`.Scope("profile"),
+            credentials: credentials,
+            pkce: .optional
+        )
+    }
+
+    @Test
+    func `a provider's authorization address asks for its own scope unless one is given`() throws {
+        let provider = try Self.provider(.body)
+        let client = try IETF.RFC.`6749`.Client.Identifier("app")
+        let redirect = try IETF.RFC.`3986`.URI("https://app.example/back")
+        let state = try IETF.RFC.`6749`.State("xyz")
+        let asked = try provider.authorization(client: client, redirect: redirect, state: state)
+        #expect(asked.scope == provider.scope)
+        let text = provider.uri(asked).value
+        #expect(text.hasPrefix("https://example.com/authorize?response_type=code&client_id=app&"))
+        #expect(text.hasSuffix("&scope=profile&state=xyz"))
+        let email = try IETF.RFC.`6749`.Scope("email")
+        #expect(try provider.authorization(client: client, redirect: redirect, state: state, scope: email).scope == email)
+    }
+
+    @Test
+    func `a token exchange sends the client's secret in the header or in the body, as the provider takes it`() throws {
+        let client = IETF.RFC.`6749`.Client.Password(
+            identifier: try IETF.RFC.`6749`.Client.Identifier("app"),
+            secret: try IETF.RFC.`6749`.Client.Secret("s3cret")
+        )
+        let code = try IETF.RFC.`6749`.Authorization.Code("abc")
+        let redirect = try IETF.RFC.`3986`.URI("https://app.example/back")
+
+        let header = try Self.provider(.basic).token(code: code, redirect: redirect, client: client)
+        #expect(header.endpoint.value == "https://example.com/token")
+        #expect(header.authorization == "Basic YXBwOnMzY3JldA==")
+        #expect(!header.body.contains("s3cret"))
+        #expect(!header.body.contains("client_id"))
+
+        let body = try Self.provider(.body).token(code: code, redirect: redirect, client: client)
+        #expect(body.authorization == nil)
+        #expect(body.body.contains("grant_type=authorization_code&code=abc"))
+        #expect(body.body.hasSuffix("&client_id=app&client_secret=s3cret"))
+        #expect(body.body.split(separator: "&").filter { $0.hasPrefix("client_id=") }.count == 1)
+        #expect(Login.Provider.Exchange.accept == "application/json")
+    }
+
+    @Test
+    func `a profile needs only its provider and subject`() {
+        let profile = Login.Provider.Profile(provider: "example", subject: Login.Provider.Subject("42"))
+        #expect(profile.subject.text == "42")
+        #expect(profile.name == nil && profile.username == nil && profile.email == nil && profile.picture == nil)
     }
 }

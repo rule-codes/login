@@ -78,12 +78,17 @@ let package = Package(
         .testTarget(
             name: "Login Tests",
             dependencies: [
-                .target(name: "Login")
+                .target(name: "Login"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Google Key Uri Format", package: "google-key-uri-format"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 6749", package: "ietf-rfc-6749"),
             ]
         ),
         .testTarget(
             name: "Login Store Tests",
             dependencies: [
+                .target(name: "Login"),
                 .target(name: "Login Store"),
                 .target(name: "Login Test Support"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),

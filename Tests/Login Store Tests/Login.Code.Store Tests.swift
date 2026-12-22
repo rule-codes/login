@@ -75,5 +75,15 @@
         func `a forgotten address keeps no code and no count`() async throws {
             #expect(try await Login.Code.Store.Laws.forgetting(Self.make))
         }
+
+        @Test
+        func `a database without the code table is reported as unavailable`() async throws {
+            let policy = Login.Code.Policy(alphabet: Array("0123456789"), length: 6, lifetime: .seconds(600))
+            let store = Login.Code.Store(database: try SQLite.Database(), policy: policy)
+            let address = try Email.Address("ada@example.org")
+            await #expect(throws: Login.Code.Store.Failure.unavailable) {
+                try await store.forget(address)
+            }
+        }
     }
 #endif
