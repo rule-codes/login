@@ -46,7 +46,7 @@ extension Login.Code.Policy {
         return Login.Code(text: text)
     }
 
-    public func digest(_ code: Login.Code, for address: Email.Address) -> NIST.FIPS.`180`.`4`.Digest {
-        NIST.FIPS.`180`.`4`.SHA256.digest(Array("\(address.address.lowercased()):\(code.text)".utf8).map(Byte.init(bitPattern:)))
+    public func digest(_ code: Login.Code, for address: Email.Address) -> NIST.FIPS.`180-4`.Digest {
+        NIST.FIPS.`180-4`.SHA256.digest(Array("\(address.address.lowercased()):\(code.text)".utf8).map(Byte.init(bitPattern:)))
     }
 }

@@ -5,9 +5,9 @@ public import NIST_FIPS_180_4
 
 extension Login.Recovery {
     public struct Codes: Hashable, Sendable {
-        public let digests: [NIST.FIPS.`180`.`4`.Digest]
+        public let digests: [NIST.FIPS.`180-4`.Digest]
 
-        public init(digests: [NIST.FIPS.`180`.`4`.Digest]) {
+        public init(digests: [NIST.FIPS.`180-4`.Digest]) {
             self.digests = digests
         }
     }
@@ -57,7 +57,7 @@ extension Login.Recovery.Codes {
         return Self(digests: left)
     }
 
-    static func digest(_ code: String) -> NIST.FIPS.`180`.`4`.Digest {
-        NIST.FIPS.`180`.`4`.SHA256.digest(Array(normalized(code).utf8).map(Byte.init(bitPattern:)))
+    static func digest(_ code: String) -> NIST.FIPS.`180-4`.Digest {
+        NIST.FIPS.`180-4`.SHA256.digest(Array(normalized(code).utf8).map(Byte.init(bitPattern:)))
     }
 }

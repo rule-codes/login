@@ -4,10 +4,10 @@ public import Time
 
 extension Login.Passkey {
     public struct Challenge: Hashable, Sendable {
-        public let digest: NIST.FIPS.`180`.`4`.Digest
+        public let digest: NIST.FIPS.`180-4`.Digest
         public let expiry: Time.Instant
 
-        public init(digest: NIST.FIPS.`180`.`4`.Digest, expiry: Time.Instant) {
+        public init(digest: NIST.FIPS.`180-4`.Digest, expiry: Time.Instant) {
             self.digest = digest
             self.expiry = expiry
         }

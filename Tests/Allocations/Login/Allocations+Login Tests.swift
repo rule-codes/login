@@ -31,7 +31,7 @@
             Login.Code.Policy(alphabet: Array("ABCDEFGHJKLMNPQRSTUVWXYZ23456789"), length: 6, lifetime: .seconds(600))
         }
 
-        static var digest: NIST.FIPS.`180`.`4`.Digest {
+        static var digest: NIST.FIPS.`180-4`.Digest {
             var generator = Counted()
             return Secret(using: &generator).digest
         }

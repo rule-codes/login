@@ -5,15 +5,15 @@ public import Time
 
 extension Login {
     public struct Pending: Hashable, Sendable {
-        public let digest: NIST.FIPS.`180`.`4`.Digest
-        public let binding: NIST.FIPS.`180`.`4`.Digest
+        public let digest: NIST.FIPS.`180-4`.Digest
+        public let binding: NIST.FIPS.`180-4`.Digest
         public let first: Proof
         public let expiry: Time.Instant
         public private(set) var remaining: Cardinal
 
         public init(
-            digest: NIST.FIPS.`180`.`4`.Digest,
-            binding: NIST.FIPS.`180`.`4`.Digest,
+            digest: NIST.FIPS.`180-4`.Digest,
+            binding: NIST.FIPS.`180-4`.Digest,
             first: Proof,
             expiry: Time.Instant,
             remaining: Cardinal

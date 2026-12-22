@@ -9,7 +9,7 @@
         @Table("login_codes")
         struct Record: SQL::SQL.Table, Equatable, Sendable {
             let address: String
-            let digest: NIST.FIPS.`180`.`4`.Digest
+            let digest: NIST.FIPS.`180-4`.Digest
             let issued: Time.Instant
             let expires: Time.Instant
             let attempts: Int
