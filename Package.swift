@@ -86,11 +86,11 @@ let package = Package(
             dependencies: [
                 .target(name: "Login Store"),
                 .target(name: "Login Test Support"),
-                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
-                .product(name: "SQL", package: "sql"),
-                .product(name: "SQL Migrations", package: "sql"),
-                .product(name: "SQLite", package: "sqlite"),
-                .product(name: "SQLite SQL", package: "sqlite"),
+                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075", condition: .when(traits: ["Store"])),
+                .product(name: "SQL", package: "sql", condition: .when(traits: ["Store"])),
+                .product(name: "SQL Migrations", package: "sql", condition: .when(traits: ["Store"])),
+                .product(name: "SQLite", package: "sqlite", condition: .when(traits: ["Store"])),
+                .product(name: "SQLite SQL", package: "sqlite", condition: .when(traits: ["Store"])),
             ]
         ),
     ],
