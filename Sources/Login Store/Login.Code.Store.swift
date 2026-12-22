@@ -11,7 +11,7 @@
             self.init(
                 issue: { input throws(Failure) in
                     let address = input.address.address.lowercased()
-                    let digest = policy.digest(input.code, for: input.address).hex
+                    let digest = policy.digest(input.code, for: input.address)
                     return try await database.write(as: Failure.self) { connection throws(ISO.`9075`.Error) in
                         let existing = try Login.Code.Record.where { $0.address.eq(address) }.fetch.one(connection)
                         var window = input.moment
@@ -53,7 +53,7 @@
                         if let limit = policy.window, input.moment - row.window < limit.span, row.failures >= Int(clamping: limit.failures) {
                             return .refused
                         }
-                        guard NIST.FIPS.`180`.`4`.Digest(hex: row.digest) == digest else {
+                        guard row.digest == digest else {
                             let (attempts, failures) = (row.attempts + 1, row.failures + 1)
                             try Login.Code.Record.where { $0.address.eq(address) }
                                 .update {
