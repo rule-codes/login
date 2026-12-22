@@ -17,12 +17,8 @@ extension Login.Authenticator {
 
 extension Login.Authenticator.App {
     public static func enroll(using generator: inout some RandomNumberGenerator) -> Self {
-        var secret: [Byte] = []
-        for _ in 0..<20 {
-            secret.append(Byte(bitPattern: UInt8.random(in: 0...255, using: &generator)))
-        }
         do throws(IETF.RFC.`6238`.Error) {
-            return try Self(secret: secret)
+            return try Self(secret: .random(count: 20, using: &generator))
         } catch {
             preconditionFailure("a 20-byte secret always makes a generator: \(error)")
         }

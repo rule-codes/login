@@ -19,10 +19,7 @@ extension Login.Recovery.Codes {
     public static func generate(using generator: inout some RandomNumberGenerator) -> (codes: [String], stored: Self) {
         var codes: [String] = []
         for _ in 0..<count {
-            var bytes: [Byte] = []
-            for _ in 0..<10 {
-                bytes.append(Byte(bitPattern: UInt8.random(in: 0...255, using: &generator)))
-            }
+            let bytes = [Byte].random(count: 10, using: &generator)
             let letters = IETF.RFC.`4648`.Base32.encode(bytes, padding: .omitted)
             let text = String(decoding: letters.map(\.underlying), as: UTF8.self).lowercased()
             let groups = stride(from: 0, to: 16, by: 4).map { start in String(text.dropFirst(start).prefix(4)) }
