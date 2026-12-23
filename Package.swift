@@ -34,7 +34,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/nist-fips-180-4", branch: "main"),
         .package(url: "https://github.com/rule-codes/nist-sp-800-63b", branch: "main"),
         .package(url: "https://github.com/rule-codes/secret", branch: "main"),
-        .package(url: "https://github.com/rule-codes/sql", branch: "main", traits: ["NIST_FIPS_180_4"]),
+        .package(url: "https://github.com/rule-codes/sql", branch: "main", traits: ["NIST_FIPS_180_4", "Interface"]),
         .package(url: "https://github.com/rule-codes/sqlite", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
     ],
@@ -65,6 +65,7 @@ let package = Package(
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075", condition: .when(traits: ["Store"])),
                 .product(name: "NIST FIPS 180-4", package: "nist-fips-180-4", condition: .when(traits: ["Store"])),
                 .product(name: "SQL", package: "sql", condition: .when(traits: ["Store"])),
+                .product(name: "SQL Interface", package: "sql", condition: .when(traits: ["Store"])),
                 .product(name: "SQL Macros", package: "sql", condition: .when(traits: ["Store"])),
                 .product(name: "Time", package: "time", condition: .when(traits: ["Store"])),
             ]

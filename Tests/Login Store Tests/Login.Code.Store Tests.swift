@@ -62,6 +62,11 @@
         }
 
         @Test
+        func `the window limits failures across codes`() async throws {
+            #expect(try await Login.Code.Store.Laws.failures(Self.make))
+        }
+
+        @Test
         func `an address ignores case`() async throws {
             #expect(try await Login.Code.Store.Laws.caseless(Self.make))
         }
@@ -83,6 +88,14 @@
             let address = try Email.Address("ada@example.org")
             await #expect(throws: Login.Code.Store.Failure.unavailable) {
                 try await store.forget(address)
+            }
+            let code = try #require(policy.code("111111"))
+            let moment = Time.Instant(secondsSinceUnixEpoch: 1_800_000_000)
+            await #expect(throws: Login.Code.Store.Failure.unavailable) {
+                try await store.issue(code, to: address, at: moment)
+            }
+            await #expect(throws: Login.Code.Store.Failure.unavailable) {
+                try await store.redeem(code, for: address, at: moment)
             }
         }
     }

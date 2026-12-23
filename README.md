@@ -86,6 +86,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Login.Code.Store.Laws.attempt(_:)`
 - `Login.Code.Store.Laws.caseless(_:)`
 - `Login.Code.Store.Laws.expiry(_:)`
+- `Login.Code.Store.Laws.failures(_:)`
 - `Login.Code.Store.Laws.forgetting(_:)`
 - `Login.Code.Store.Laws.gap(_:)`
 - `Login.Code.Store.Laws.once(_:)`
