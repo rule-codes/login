@@ -1,6 +1,6 @@
 # login
 
-Logging people in: factors, step-up, pending second factors, email codes, sessions and their stores.
+Logging people in: factors, step-up, pending second factors, email codes, sessions, passkeys and their stores.
 
 Class: composition.
 
@@ -49,9 +49,16 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Login.Factor` (enum)
 - `Login.Grant` (struct)
 - `Login.Passkey` (enum)
+- `Login.Passkey.Assertion` (struct)
+- `Login.Passkey.Attestation` (struct)
+- `Login.Passkey.Backup` (struct)
 - `Login.Passkey.Challenge` (struct)
 - `Login.Passkey.Challenge.Error` (enum)
+- `Login.Passkey.Entry` (struct)
 - `Login.Passkey.Policy` (enum)
+- `Login.Passkey.Store` (struct)
+- `Login.Passkey.Store.Failure` (enum)
+- `Login.Passkey.Store.Interface` (protocol)
 - `Login.Pending` (struct)
 - `Login.Pending.Error` (enum)
 - `Login.Proof` (struct)
@@ -76,6 +83,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `Login.Code.Store.Laws` (enum)
 - `Login.Code.Store.Laws.Make` (typealias)
+- `Login.Passkey.Store.Laws` (enum)
+- `Login.Passkey.Store.Laws.Make` (typealias)
 - `Login.Session.Store.Laws` (enum)
 - `Login.Session.Store.Laws.Make` (typealias)
 
@@ -85,6 +94,18 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `issue(_:to:at:)`
 - `redeem(_:for:at:)`
+- `forget(_:)`
+
+### `Login.Passkey.Store`
+
+- `challenge(_:for:browser:at:)`
+- `register(_:for:relyingParty:names:at:)`
+- `verify(_:for:handle:browser:relyingParty:at:)`
+- `list(_:limit:)`
+- `find(_:for:)`
+- `owner(_:)`
+- `rename(_:for:to:)`
+- `remove(_:for:)`
 - `forget(_:)`
 
 ### `Login.Session.Store`
@@ -113,6 +134,12 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Login.Code.Store.Laws.once(_:)`
 - `Login.Code.Store.Laws.replacement(_:)`
 - `Login.Code.Store.Laws.window(_:)`
+- `Login.Passkey.Store.Laws.forgetting(_:)`
+- `Login.Passkey.Store.Laws.refusal(_:)`
+- `Login.Passkey.Store.Laws.registration(_:)`
+- `Login.Passkey.Store.Laws.removal(_:)`
+- `Login.Passkey.Store.Laws.renaming(_:)`
+- `Login.Passkey.Store.Laws.signing(_:)`
 - `Login.Session.Store.Laws.closing(_:)`
 - `Login.Session.Store.Laws.copying(_:)`
 - `Login.Session.Store.Laws.ending(_:)`

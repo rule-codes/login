@@ -17,7 +17,7 @@ let package = Package(
         .library(name: "Login Test Support", targets: ["Login Test Support"]),
     ],
     traits: [
-        .trait(name: "Store", description: "Login Store: the code and session stores over any ISO 9075 database, with their tables")
+        .trait(name: "Store", description: "Login Store: the code, session and passkey stores over any ISO 9075 database, with their tables")
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ascii", branch: "main"),
@@ -37,6 +37,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/sql", branch: "main", traits: ["NIST_FIPS_180_4", "Interface"]),
         .package(url: "https://github.com/rule-codes/sqlite", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
+        .package(url: "https://github.com/rule-codes/w3c-webauthn", branch: "main"),
     ],
     targets: [
         .target(
@@ -57,26 +58,33 @@ let package = Package(
                 .product(name: "NIST SP 800-63B", package: "nist-sp-800-63b"),
                 .product(name: "Secret", package: "secret"),
                 .product(name: "Time", package: "time"),
+                .product(name: "W3C WebAuthn", package: "w3c-webauthn"),
             ]
         ),
         .target(
             name: "Login Store",
             dependencies: [
                 .target(name: "Login"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Store"])),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Store"])),
                 .product(name: "Email Account", package: "email", condition: .when(traits: ["Store"])),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648", condition: .when(traits: ["Store"])),
                 .product(name: "ISO 9075-3", package: "iso-9075-3", condition: .when(traits: ["Store"])),
                 .product(name: "NIST FIPS 180", package: "nist-fips-180", condition: .when(traits: ["Store"])),
                 .product(name: "SQL", package: "sql", condition: .when(traits: ["Store"])),
                 .product(name: "SQL Interface", package: "sql", condition: .when(traits: ["Store"])),
                 .product(name: "SQL Macros", package: "sql", condition: .when(traits: ["Store"])),
+                .product(name: "Secret", package: "secret", condition: .when(traits: ["Store"])),
                 .product(name: "Time", package: "time", condition: .when(traits: ["Store"])),
+                .product(name: "W3C WebAuthn", package: "w3c-webauthn", condition: .when(traits: ["Store"])),
             ]
         ),
         .target(
             name: "Login Test Support",
             dependencies: [
-                .target(name: "Login")
+                .target(name: "Login"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
             ]
         ),
         .testTarget(
