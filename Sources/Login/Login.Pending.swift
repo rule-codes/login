@@ -1,19 +1,19 @@
 public import Cardinal
-public import NIST_FIPS_180_4
+public import NIST_FIPS_180
 public import Secret
 public import Time
 
 extension Login {
     public struct Pending: Hashable, Sendable {
-        public let digest: NIST.FIPS.`180-4`.Digest
-        public let binding: NIST.FIPS.`180-4`.Digest
+        public let digest: NIST.FIPS.`180`.Digest
+        public let binding: NIST.FIPS.`180`.Digest
         public let first: Proof
         public let expiry: Time.Instant
         public private(set) var remaining: Cardinal
 
         public init(
-            digest: NIST.FIPS.`180-4`.Digest,
-            binding: NIST.FIPS.`180-4`.Digest,
+            digest: NIST.FIPS.`180`.Digest,
+            binding: NIST.FIPS.`180`.Digest,
             first: Proof,
             expiry: Time.Instant,
             remaining: Cardinal

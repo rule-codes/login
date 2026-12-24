@@ -1,5 +1,5 @@
 #if Store
-    import ISO_9075_Call_Level_Interface
+    import ISO_9075_3
     import Login
     import Login_Store
     import Login_Test_Support
@@ -22,7 +22,7 @@
         static func store(_ policy: Login.Code.Policy) async throws -> Login.Code.Store {
             let database = try SQLite.Database()
             var migrator = SQL.Migrator<SQLite.Database>()
-            migrator.register("Login 1") { (connection: borrowing SQLite.Database.Connection) throws(ISO.`9075`.Error) in
+            migrator.register("Login 1") { (connection: borrowing SQLite.Database.Connection) throws(ISO.`9075`.`3`.Error) in
                 for statement in Login.Code.Store.statements {
                     _ = try connection.execute(statement.query)
                 }

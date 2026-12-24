@@ -2,7 +2,7 @@
     import Benchmark
     import Cardinal
     import Email
-    import NIST_FIPS_180_4
+    import NIST_FIPS_180
     import Google_Key_Uri_Format
     import IETF_RFC_3986
     import IETF_RFC_6238
@@ -31,7 +31,7 @@
             Login.Code.Policy(alphabet: Array("ABCDEFGHJKLMNPQRSTUVWXYZ23456789"), length: 6, lifetime: .seconds(600))
         }
 
-        static var digest: NIST.FIPS.`180-4`.Digest {
+        static var digest: NIST.FIPS.`180`.Digest {
             var generator = Counted()
             return Secret(using: &generator).digest
         }
