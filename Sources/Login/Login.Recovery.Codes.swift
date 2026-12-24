@@ -58,6 +58,6 @@ extension Login.Recovery.Codes {
     }
 
     static func digest(_ code: String) -> NIST.FIPS.`180`.Digest {
-        NIST.FIPS.`180`.SHA256.digest(Array(normalized(code).utf8).map(Byte.init(bitPattern:)))
+        NIST.FIPS.`180`.SHA256.digest(normalized(code).utf8.map(Byte.init(bitPattern:)))
     }
 }
