@@ -1,6 +1,6 @@
 # login
 
-Logging people in: factors, step-up, pending second factors, email codes and their store.
+Logging people in: factors, step-up, pending second factors, email codes, sessions and their stores.
 
 Class: composition.
 
@@ -66,11 +66,18 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Login.Recovery` (enum)
 - `Login.Recovery.Codes` (struct)
 - `Login.Requirement` (enum)
+- `Login.Session` (struct)
+- `Login.Session.Entry` (struct)
+- `Login.Session.Store` (struct)
+- `Login.Session.Store.Failure` (enum)
+- `Login.Session.Store.Interface` (protocol)
 
 ### Login_Test_Support
 
 - `Login.Code.Store.Laws` (enum)
 - `Login.Code.Store.Laws.Make` (typealias)
+- `Login.Session.Store.Laws` (enum)
+- `Login.Session.Store.Laws.Make` (typealias)
 
 ## Operations
 
@@ -78,6 +85,20 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `issue(_:to:at:)`
 - `redeem(_:for:at:)`
+- `forget(_:)`
+
+### `Login.Session.Store`
+
+- `open(_:for:proofs:browser:agent:at:)`
+- `copy(_:to:browser:agent:at:)`
+- `find(_:at:)`
+- `touch(_:at:)`
+- `fail(_:)`
+- `prove(_:with:)`
+- `end(_:)`
+- `list(_:at:limit:)`
+- `close(_:for:keeping:)`
+- `sweep(_:keeping:)`
 - `forget(_:)`
 
 ## Laws
@@ -92,3 +113,13 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Login.Code.Store.Laws.once(_:)`
 - `Login.Code.Store.Laws.replacement(_:)`
 - `Login.Code.Store.Laws.window(_:)`
+- `Login.Session.Store.Laws.closing(_:)`
+- `Login.Session.Store.Laws.copying(_:)`
+- `Login.Session.Store.Laws.ending(_:)`
+- `Login.Session.Store.Laws.failures(_:)`
+- `Login.Session.Store.Laws.forgetting(_:)`
+- `Login.Session.Store.Laws.lifetime(_:)`
+- `Login.Session.Store.Laws.listing(_:)`
+- `Login.Session.Store.Laws.proving(_:)`
+- `Login.Session.Store.Laws.sweeping(_:)`
+- `Login.Session.Store.Laws.touching(_:)`

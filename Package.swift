@@ -17,7 +17,7 @@ let package = Package(
         .library(name: "Login Test Support", targets: ["Login Test Support"]),
     ],
     traits: [
-        .trait(name: "Store", description: "Login Store: the code store over any ISO 9075 database, with its table and migration")
+        .trait(name: "Store", description: "Login Store: the code and session stores over any ISO 9075 database, with their tables")
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ascii", branch: "main"),
@@ -46,6 +46,7 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Email", package: "email"),
+                .product(name: "Email Account", package: "email"),
                 .product(name: "Google Key Uri Format", package: "google-key-uri-format"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
@@ -62,6 +63,8 @@ let package = Package(
             name: "Login Store",
             dependencies: [
                 .target(name: "Login"),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Store"])),
+                .product(name: "Email Account", package: "email", condition: .when(traits: ["Store"])),
                 .product(name: "ISO 9075-3", package: "iso-9075-3", condition: .when(traits: ["Store"])),
                 .product(name: "NIST FIPS 180", package: "nist-fips-180", condition: .when(traits: ["Store"])),
                 .product(name: "SQL", package: "sql", condition: .when(traits: ["Store"])),
