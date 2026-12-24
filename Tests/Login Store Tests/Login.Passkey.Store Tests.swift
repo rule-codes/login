@@ -46,6 +46,17 @@
         }
 
         @Test
+        func `a public key is stored in lowercase hexadecimal`() async throws {
+            let database = try SQLite.Database()
+            let store = try await Self.store(over: database)
+            #expect(try await Login.Passkey.Store.Laws.registration { () throws(Login.Passkey.Store.Failure) in store })
+            let kept = try await database.write { connection in
+                try connection.execute(#"UPDATE "passkeys" SET "name" = "name" WHERE "publicKey" = lower("publicKey") AND "publicKey" GLOB '*[a-f]*'"#)
+            }
+            #expect(kept == 1)
+        }
+
+        @Test
         func `the passkey store keeps the registration law`() async throws {
             #expect(try await Login.Passkey.Store.Laws.registration(Self.make))
         }

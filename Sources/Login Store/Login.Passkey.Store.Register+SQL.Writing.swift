@@ -40,7 +40,7 @@
             let row = Login.Passkey.Record(
                 id: id,
                 account: asked.account.description,
-                key: credential.publicKey.map(Byte.init(_:)).hex(),
+                key: credential.publicKey.map(Byte.init(_:)).hex(case: .lower),
                 counter: Int(credential.signCount),
                 aaguid: credential.aaguid.hex,
                 eligible: credential.backupEligible,
