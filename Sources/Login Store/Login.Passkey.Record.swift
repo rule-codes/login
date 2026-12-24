@@ -29,7 +29,7 @@
 
     extension Login.Passkey.Record {
         static func text(_ credential: [UInt8]) -> String {
-            credential.map(Byte.init(_:)).base64URL()
+            credential.map(Byte.init(_:)).base64URL(padding: .omitted)
         }
 
         static func identified(_ id: String) -> SQL.Where<Self> {

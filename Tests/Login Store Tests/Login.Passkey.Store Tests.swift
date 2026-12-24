@@ -20,7 +20,10 @@
         }
 
         static func store() async throws -> Login.Passkey.Store {
-            let database = try SQLite.Database()
+            try await store(over: SQLite.Database())
+        }
+
+        static func store(over database: SQLite.Database) async throws -> Login.Passkey.Store {
             var migrator = SQL.Migrator<SQLite.Database>()
             migrator.register("Login 1") { (connection: borrowing SQLite.Database.Connection) throws(ISO.`9075`.`3`.Error) in
                 for statement in Login.Passkey.Store.statements {
@@ -29,6 +32,17 @@
             }
             try await migrator.migrate(database)
             return Login.Passkey.Store(database: database)
+        }
+
+        @Test
+        func `a credential id is stored as base64url without padding`() async throws {
+            let database = try SQLite.Database()
+            let store = try await Self.store(over: database)
+            #expect(try await Login.Passkey.Store.Laws.registration { () throws(Login.Passkey.Store.Failure) in store })
+            let kept = try await database.write { connection in
+                try connection.execute(#"UPDATE "passkeys" SET "name" = "name" WHERE "id" = '-R85HbTJsv3g6nAYnLo_tj9Xm6YSKzOtlP8-wzAIS-Q'"#)
+            }
+            #expect(kept == 1)
         }
 
         @Test
