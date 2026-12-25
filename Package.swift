@@ -36,7 +36,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/nist-sp-800-63b", branch: "main"),
         .package(url: "https://github.com/rule-codes/secret", branch: "main"),
         .package(url: "https://github.com/rule-codes/sql", branch: "main", traits: ["NIST_FIPS_180", "Interface"]),
-        .package(url: "https://github.com/rule-codes/sqlite", branch: "main"),
+        .package(url: "https://github.com/rule-codes/sqlite", branch: "main", traits: ["SQL"]),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/w3c-webauthn", branch: "main"),
     ],
