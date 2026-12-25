@@ -1,5 +1,3 @@
-internal import Byte
-internal import IETF_RFC_4648
 public import Login
 
 extension Login.Passkey.Store {
@@ -28,8 +26,8 @@ extension Login.Passkey.Store.Laws {
         return Secret(using: &generator)
     }
 
-    static func secret(_ bytes: [UInt8]) -> Secret {
-        guard let secret = Secret(encoded: bytes.map(Byte.init(_:)).base64URL.encoded(padding: .omitted)) else {
+    static func secret(_ encoded: String) -> Secret {
+        guard let secret = Secret(encoded: encoded) else {
             preconditionFailure("an example's challenge is 32 bytes")
         }
         return secret

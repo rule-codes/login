@@ -82,9 +82,7 @@ let package = Package(
         .target(
             name: "Login Test Support",
             dependencies: [
-                .target(name: "Login"),
-                .product(name: "Byte", package: "byte"),
-                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
+                .target(name: "Login")
             ]
         ),
         .testTarget(

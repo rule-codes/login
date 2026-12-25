@@ -13,10 +13,8 @@ extension Login.Passkey.Store.Laws.Example {
         return stride(from: 0, to: digits.count, by: 2).map { value(digits[$0]) << 4 | value(digits[$0 + 1]) }
     }
 
-    static var registrationChallenge: [UInt8] {
-        bytes(
-            "00c30fb78531c464d2b6771dab8d7b603c01162f2fa486bea70f283ae556e130"
-        )
+    static var registrationChallenge: String {
+        "AMMPt4UxxGTStncdq417YDwBFi8vpIa-pw8oOuVW4TA"
     }
 
     static var credential: [UInt8] {
@@ -44,10 +42,8 @@ extension Login.Passkey.Store.Laws.Example {
         )
     }
 
-    static var authenticationChallenge: [UInt8] {
-        bytes(
-            "39c0e7521417ba54d43e8dc95174f423dee9bf3cd804ff6d65c857c9abf4d408"
-        )
+    static var authenticationChallenge: String {
+        "OcDnUhQXulTUPo3JUXT0I97pvzzYBP9tZchXyav01Ag"
     }
 
     static var authenticationClient: [UInt8] {
