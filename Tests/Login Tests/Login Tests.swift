@@ -47,6 +47,9 @@ struct `Login Tests` {
     func `encoded proofs read back and an item that is no proof is left out`() {
         let proofs = [Login.Proof(.emailCode, at: Self.at(1000)), Login.Proof(.authenticatorApp, at: Self.at(-5))]
         #expect([Login.Proof](encoded: proofs.encoded) == proofs)
+        let spent = [Login.Proof(.passkey, at: Self.at(7), spent: true)]
+        #expect(spent.encoded == "passkey@7:spent")
+        #expect([Login.Proof](encoded: spent.encoded) == spent)
         #expect([Login.Proof](encoded: "") == [])
         #expect([Login.Proof](encoded: ",passkey@,unknown@1,passkey@x,passkey,passkey@7,") == [Login.Proof(.passkey, at: Self.at(7))])
     }
@@ -94,6 +97,16 @@ struct `Login Tests` {
         #expect(!grant.isFresh(at: Self.at(401)))
         #expect(!grant.isFresh(at: Self.at(99)))
         #expect(grant.isFresh(at: Self.at(130), window: .seconds(30)))
+    }
+
+    @Test
+    func `a fresh proof is spent once, and stays a proof of its sign-in`() throws {
+        let grant = Login.Grant(proofs: [Login.Proof(.passkey, at: Self.at(0)), Login.Proof(.recoveryCode, at: Self.at(350))])
+        #expect(grant.spending(.passkey, at: Self.at(301)) == nil)
+        let spent = try #require(grant.spending(.passkey, at: Self.at(300)))
+        #expect(spent.proofs.map(\.spent) == [true, false])
+        #expect(spent.spending(.passkey, at: Self.at(300)) == nil)
+        #expect(spent.isFresh(at: Self.at(300)))
     }
 
     @Test

@@ -116,6 +116,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `touch(_:at:)`
 - `fail(_:)`
 - `prove(_:with:)`
+- `spend(_:factor:at:)`
 - `end(_:)`
 - `list(_:at:limit:)`
 - `close(_:for:keeping:)`
@@ -148,5 +149,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Login.Session.Store.Laws.lifetime(_:)`
 - `Login.Session.Store.Laws.listing(_:)`
 - `Login.Session.Store.Laws.proving(_:)`
+- `Login.Session.Store.Laws.spending(_:)`
 - `Login.Session.Store.Laws.sweeping(_:)`
 - `Login.Session.Store.Laws.touching(_:)`

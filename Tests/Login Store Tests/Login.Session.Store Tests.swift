@@ -52,6 +52,11 @@
         }
 
         @Test
+        func `the session store keeps the spending law: one proof of at most five minutes serves once`() async throws {
+            #expect(try await Login.Session.Store.Laws.spending(Self.make))
+        }
+
+        @Test
         func `the session store keeps the listing law`() async throws {
             #expect(try await Login.Session.Store.Laws.listing(Self.make))
         }

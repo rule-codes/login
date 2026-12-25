@@ -78,6 +78,19 @@ extension Login.Session.Store.Laws {
         return try await store.find(session, at: start)?.proofs == proofs
     }
 
+    public static func spending(_ make: Make) async throws(Login.Session.Store.Failure) -> Bool {
+        let store = try await make()
+        let session = try await open(store, for: "alice@example.com", at: start)
+        let none = try await store.spend(session.digest, factor: .passkey, at: start)
+        let proofs = [Login.Proof(.emailCode, at: start), Login.Proof(.passkey, at: start)]
+        try await store.prove(session.digest, with: proofs)
+        let late = try await store.spend(session.digest, factor: .passkey, at: start + Login.Grant.stepUp + .seconds(1))
+        let first = try await store.spend(session.digest, factor: .passkey, at: start + Login.Grant.stepUp)
+        let second = try await store.spend(session.digest, factor: .passkey, at: start + Login.Grant.stepUp)
+        let kept = try await store.find(session, at: start)?.proofs
+        return !none && !late && first && !second && kept == [proofs[0], proofs[1].spending]
+    }
+
     public static func listing(_ make: Make) async throws(Login.Session.Store.Failure) -> Bool {
         let store = try await make()
         let first = try await open(store, for: "alice@example.com", at: start)
@@ -139,7 +152,7 @@ extension Login.Session.Store.Laws {
             at: start + Login.Session.lifetime
         )
         return copy == found && found?.account == account("alice@example.com") && found?.expiry == start + Login.Session.lifetime
-            && found?.proofs == [Login.Proof(.emailCode, at: start)] && found?.started == later && lapsed == nil
+            && found?.proofs == [Login.Proof(.emailCode, at: start, spent: true)] && found?.started == later && lapsed == nil
     }
 
     public static func forgetting(_ make: Make) async throws(Login.Session.Store.Failure) -> Bool {

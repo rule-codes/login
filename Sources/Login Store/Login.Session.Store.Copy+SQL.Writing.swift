@@ -13,7 +13,7 @@
                 digest: asked.session.digest,
                 account: row.account,
                 expires: row.expires,
-                proofs: row.proofs,
+                proofs: [Login.Proof](encoded: row.proofs).map(\.spending).encoded,
                 failures: 0,
                 browser: asked.browser.digest.hex,
                 agent: asked.agent,
