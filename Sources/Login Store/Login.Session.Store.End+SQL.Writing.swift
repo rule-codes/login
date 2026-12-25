@@ -7,7 +7,7 @@
 
     extension Login.Session.Store.End: SQL.Writing {
         public static func answer(_ asked: Input, _ connection: borrowing some SQL.Connection, in _: Void) throws(ISO.`9075`.`3`.Error) {
-            try Login.Session.Record.of(asked.digest.hex).delete().execute(connection)
+            try Login.Session.Record.of(asked.digest).delete().execute(connection)
         }
     }
 #endif

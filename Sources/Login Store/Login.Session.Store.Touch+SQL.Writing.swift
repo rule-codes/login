@@ -9,7 +9,7 @@
 
     extension Login.Session.Store.Touch: SQL.Writing {
         public static func answer(_ asked: Input, _ connection: borrowing some SQL.Connection, in _: Void) throws(ISO.`9075`.`3`.Error) {
-            let (digest, moment) = (asked.digest.hex, asked.moment)
+            let (digest, moment) = (asked.digest, asked.moment)
             let stale = moment - Login.Session.precision
             try Login.Session.Record.where { $0.digest.eq(digest) && $0.used.lte(#bind(stale, as: Login.Seconds.self)) }
                 .update { $0.used = #bind(moment, as: Login.Seconds.self) }

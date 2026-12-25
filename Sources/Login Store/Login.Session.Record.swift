@@ -10,7 +10,7 @@
     extension Login.Session {
         @Table("sessions")
         struct Record: SQL::SQL.Table, Equatable, Sendable {
-            let digest: String
+            let digest: NIST.FIPS.`180`.Digest
             @Column("email") let account: String
             @Column(as: Login.Seconds.self) let expires: Time.Instant
             let proofs: String
@@ -23,22 +23,20 @@
     }
 
     extension Login.Session.Record {
-        static func of(_ digest: String) -> SQL.Where<Self> {
+        static func of(_ digest: NIST.FIPS.`180`.Digest) -> SQL.Where<Self> {
             Self.where { $0.digest.eq(digest) }
         }
 
-        static func owned(_ digest: String, by account: String) -> SQL.Where<Self> {
+        static func owned(_ digest: NIST.FIPS.`180`.Digest, by account: String) -> SQL.Where<Self> {
             Self.where { $0.digest.eq(digest) && $0.account.eq(account) }
         }
 
-        static func live(_ digest: String, at moment: Time.Instant) -> SQL.Where<Self> {
+        static func live(_ digest: NIST.FIPS.`180`.Digest, at moment: Time.Instant) -> SQL.Where<Self> {
             Self.where { $0.digest.eq(digest) && $0.expires.gt(#bind(moment, as: Login.Seconds.self)) }
         }
 
         var entry: Login.Session.Entry? {
-            guard let digest = NIST.FIPS.`180`.Digest(hex: digest),
-                let browser = NIST.FIPS.`180`.Digest(hex: browser)
-            else { return nil }
+            guard let browser = NIST.FIPS.`180`.Digest(hex: browser) else { return nil }
             let holder: Email.Account
             do throws(Email.Account.Error) {
                 holder = try Email.Account(account)

@@ -8,7 +8,7 @@
 
     extension Login.Session.Store.Fail: SQL.Writing {
         public static func answer(_ asked: Input, _ connection: borrowing some SQL.Connection, in _: Void) throws(ISO.`9075`.`3`.Error) -> Bool {
-            let session = Login.Session.Record.of(asked.digest.hex)
+            let session = Login.Session.Record.of(asked.digest)
             let failures = try session.update { $0.failures += 1 }.returning(\.failures).fetch.one(connection)
             guard let failures, failures < Int(clamping: Login.Session.attempts) else {
                 try session.delete().execute(connection)

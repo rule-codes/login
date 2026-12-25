@@ -9,7 +9,7 @@
     extension Login.Session.Store.Close: SQL.Writing {
         public static func answer(_ asked: Input, _ connection: borrowing some SQL.Connection, in _: Void) throws(ISO.`9075`.`3`.Error) -> Login.Session.Entry? {
             guard asked.digest != asked.current else { return nil }
-            return try Login.Session.Record.owned(asked.digest.hex, by: asked.account.description)
+            return try Login.Session.Record.owned(asked.digest, by: asked.account.description)
                 .delete()
                 .returning(\.self)
                 .fetch.one(connection)?

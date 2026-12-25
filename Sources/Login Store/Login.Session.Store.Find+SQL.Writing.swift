@@ -7,7 +7,7 @@
 
     extension Login.Session.Store.Find: SQL.Writing {
         public static func answer(_ asked: Input, _ connection: borrowing some SQL.Connection, in _: Void) throws(ISO.`9075`.`3`.Error) -> Login.Session.Entry? {
-            try Login.Session.Record.live(asked.session.digest.hex, at: asked.moment).fetch.one(connection)?.entry
+            try Login.Session.Record.live(asked.session.digest, at: asked.moment).fetch.one(connection)?.entry
         }
     }
 #endif

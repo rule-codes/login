@@ -8,7 +8,7 @@
     extension Login.Session.Store.Prove: SQL.Writing {
         public static func answer(_ asked: Input, _ connection: borrowing some SQL.Connection, in _: Void) throws(ISO.`9075`.`3`.Error) {
             let proofs = asked.proofs.encoded
-            try Login.Session.Record.of(asked.digest.hex).update { $0.proofs = proofs }.execute(connection)
+            try Login.Session.Record.of(asked.digest).update { $0.proofs = proofs }.execute(connection)
         }
     }
 #endif

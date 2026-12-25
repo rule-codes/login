@@ -13,7 +13,7 @@
             let moment = asked.moment
             try Login.Session.Record.where { $0.expires.lte(#bind(moment, as: Login.Seconds.self)) }.delete().execute(connection)
             let row = Login.Session.Record(
-                digest: asked.session.digest.hex,
+                digest: asked.session.digest,
                 account: asked.account.description,
                 expires: moment + Login.Session.lifetime,
                 proofs: asked.proofs.encoded,

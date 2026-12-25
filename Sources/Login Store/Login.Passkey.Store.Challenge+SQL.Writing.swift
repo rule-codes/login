@@ -14,7 +14,7 @@
             let moment = asked.moment
             try Login.Passkey.Challenge.Record.where { $0.expires.lte(#bind(moment, as: Login.Seconds.self)) }.delete().execute(connection)
             let row = Login.Passkey.Challenge.Record(
-                digest: asked.secret.digest.hex,
+                digest: asked.secret.digest,
                 account: asked.account?.description ?? "",
                 binding: asked.browser?.digest.hex ?? "",
                 expires: moment + Login.Passkey.Challenge.lifetime
