@@ -8,13 +8,13 @@
 
     struct Empty: ISO.`9075`.`3`.Database {
         struct Dialect: ISO.`9075`.`2`.Dialect {
-            func placeholder(_ offset: Int) -> String { "?" }
+            func placeholder(_ position: Ordinal) -> String { "?" }
         }
 
         struct Connection: ISO.`9075`.`3`.Connection {
             var dialect: Dialect { Dialect() }
 
-            func execute(_ statement: ISO.`9075`.`2`.Rendering) throws(ISO.`9075`.`3`.Error) -> Int { 0 }
+            func execute(_ statement: ISO.`9075`.`2`.Rendering) throws(ISO.`9075`.`3`.Error) -> Cardinal { .zero }
 
             func fetchAll<Value>(
                 _ statement: ISO.`9075`.`2`.Rendering,
