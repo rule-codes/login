@@ -20,6 +20,7 @@ let package = Package(
         .trait(name: "Store", description: "Login Store: the code, session and passkey stores over any ISO 9075 database, with their tables")
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(url: "https://github.com/rule-codes/ascii", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
@@ -43,6 +44,7 @@ let package = Package(
         .target(
             name: "Login",
             dependencies: [
+                .product(name: "Product Macro", package: "product"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),

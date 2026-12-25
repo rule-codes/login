@@ -1,21 +1,15 @@
 public import IETF_RFC_3986
 public import IETF_RFC_6749
+import Product_Macro
 
 extension Login {
+    @Memberwise
     public struct Provider: Hashable, Sendable {
         public let name: String
         public let endpoint: Endpoint
         public let scope: IETF.RFC.`6749`.Scope
         public let credentials: Credentials
         public let pkce: PKCE
-
-        public init(name: String, endpoint: Endpoint, scope: IETF.RFC.`6749`.Scope, credentials: Credentials, pkce: PKCE) {
-            self.name = name
-            self.endpoint = endpoint
-            self.scope = scope
-            self.credentials = credentials
-            self.pkce = pkce
-        }
     }
 }
 

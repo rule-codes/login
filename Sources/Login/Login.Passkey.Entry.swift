@@ -1,8 +1,10 @@
 public import Email_Account
+import Product_Macro
 public import Time
 public import W3C_WebAuthn
 
 extension Login.Passkey {
+    @Memberwise
     public struct Entry: Hashable, Sendable {
         public let id: [UInt8]
         public let account: Email.Account
@@ -13,28 +15,6 @@ extension Login.Passkey {
         public let transports: [W3C.WebAuthn.Transport]
         public let backup: Login.Passkey.Backup
         public let flagged: Bool
-
-        public init(
-            id: [UInt8],
-            account: Email.Account,
-            name: String,
-            created: Time.Instant,
-            used: Time.Instant?,
-            aaguid: W3C.WebAuthn.AAGUID,
-            transports: [W3C.WebAuthn.Transport],
-            backup: Login.Passkey.Backup,
-            flagged: Bool
-        ) {
-            self.id = id
-            self.account = account
-            self.name = name
-            self.created = created
-            self.used = used
-            self.aaguid = aaguid
-            self.transports = transports
-            self.backup = backup
-            self.flagged = flagged
-        }
     }
 }
 
