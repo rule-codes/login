@@ -44,6 +44,14 @@ struct `Login Tests` {
     }
 
     @Test
+    func `encoded proofs read back and an item that is no proof is left out`() {
+        let proofs = [Login.Proof(.emailCode, at: Self.at(1000)), Login.Proof(.authenticatorApp, at: Self.at(-5))]
+        #expect([Login.Proof](encoded: proofs.encoded) == proofs)
+        #expect([Login.Proof](encoded: "") == [])
+        #expect([Login.Proof](encoded: ",passkey@,unknown@1,passkey@x,passkey,passkey@7,") == [Login.Proof(.passkey, at: Self.at(7))])
+    }
+
+    @Test
     func `a first factor does not complete a pending sign-in`() {
         var generator = Generator(seed: 4)
         let browser = Secret(using: &generator)

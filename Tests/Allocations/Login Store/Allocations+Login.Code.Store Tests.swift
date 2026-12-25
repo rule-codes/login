@@ -49,11 +49,12 @@
             }
         }
 
-        // CEILING: the contexts of the three closures (issue, redeem, forget) that capture the database and the policy.
+        // CEILING: the context of the closure that gives the policy, and for each of the three operations (issue,
+        // redeem, forget) the context of its function (database and that closure) and of its conversion into the store.
         @Test
         func `Login.Code.Store.init(database:policy:) keeps the database`() {
             let policy = Login.Code.Policy(alphabet: Array("ABCDEFGHJKLMNPQRSTUVWXYZ23456789"), length: 6, lifetime: .seconds(600))
-            Self.record("Login.Code.Store.init(database:policy:)", expected: 3) {
+            Self.record("Login.Code.Store.init(database:policy:)", expected: 7) {
                 Benchmark.consume(Login.Code.Store(database: Empty(), policy: policy))
             }
         }
