@@ -251,7 +251,7 @@ struct `Login Tests` {
     #if Provider
         static func provider(_ credentials: Login.Provider.Credentials) throws -> Login.Provider {
             Login.Provider(
-                name: "example",
+                name: Login.Provider.Name("example"),
                 endpoint: Login.Provider.Endpoint(
                     authorization: try IETF.RFC.`3986`.URI("https://example.com/authorize"),
                     token: try IETF.RFC.`3986`.URI("https://example.com/token"),
@@ -303,7 +303,7 @@ struct `Login Tests` {
 
         @Test
         func `a profile needs only its provider and subject`() {
-            let profile = Login.Provider.Profile(provider: "example", subject: Login.Provider.Subject("42"))
+            let profile = Login.Provider.Profile(provider: Login.Provider.Name("example"), subject: Login.Provider.Subject("42"))
             #expect(profile.subject.text == "42")
             #expect(profile.name == nil && profile.username == nil && profile.email == nil && profile.picture == nil)
         }

@@ -15,7 +15,7 @@
 
         static func provider() throws -> Login.Provider {
             Login.Provider(
-                name: "example",
+                name: Login.Provider.Name("example"),
                 endpoint: endpoint,
                 scope: try IETF.RFC.`6749`.Scope("read"),
                 credentials: .body,
@@ -32,11 +32,19 @@
         }
 
         @Test
+        func `Login.Provider.Name.init(_:) keeps its text`() {
+            Self.record("Login.Provider.Name.init(_:)", expected: 0) {
+                Benchmark.consume(Login.Provider.Name("example"))
+            }
+        }
+
+        @Test
         func `Login.Provider.init(name:endpoint:scope:credentials:pkce:) keeps its fields`() throws {
             let endpoint = Self.endpoint
             let scope = try IETF.RFC.`6749`.Scope("read")
+            let name = Login.Provider.Name("example")
             Self.record("Login.Provider.init(name:endpoint:scope:credentials:pkce:)", expected: 0) {
-                Benchmark.consume(Login.Provider(name: "example", endpoint: endpoint, scope: scope, credentials: .body, pkce: .required))
+                Benchmark.consume(Login.Provider(name: name, endpoint: endpoint, scope: scope, credentials: .body, pkce: .required))
             }
         }
 

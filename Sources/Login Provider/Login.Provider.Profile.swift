@@ -7,7 +7,7 @@
     extension Login.Provider {
         @Memberwise
         public struct Profile: Hashable, Sendable {
-            public let provider: String
+            public let provider: Name
             public let subject: Subject
             @Default(nil) public let name: String?
             @Default(nil) public let username: String?
