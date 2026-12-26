@@ -3,6 +3,7 @@
     internal import Email_Account
     public import ISO_9075_3
     public import Login
+    public import Login_Passkey
     public import SQL
     public import SQL_Interface
 

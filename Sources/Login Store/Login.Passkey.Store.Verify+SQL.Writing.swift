@@ -4,6 +4,7 @@
     internal import IETF_RFC_4648
     public import ISO_9075_3
     public import Login
+    public import Login_Passkey
     internal import NIST_FIPS_180
     public import SQL
     public import SQL_Interface

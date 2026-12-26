@@ -13,11 +13,21 @@ let package = Package(
     ],
     products: [
         .library(name: "Login", targets: ["Login"]),
+        .library(name: "Login Authenticator", targets: ["Login Authenticator"]),
+        .library(name: "Login Passkey", targets: ["Login Passkey"]),
+        .library(name: "Login Provider", targets: ["Login Provider"]),
         .library(name: "Login Store", targets: ["Login Store"]),
         .library(name: "Login Test Support", targets: ["Login Test Support"]),
     ],
     traits: [
-        .trait(name: "Store", description: "Login Store: the code, session and passkey stores over any ISO 9075 database, with their tables")
+        .trait(name: "Authenticator", description: "Login Authenticator: the authenticator app, on RFC 6238 and the Key Uri Format"),
+        .trait(name: "Passkey", description: "Login Passkey: passkeys and their store, on W3C WebAuthn"),
+        .trait(name: "Provider", description: "Login Provider: signing in through an OAuth 2.0 provider"),
+        .trait(
+            name: "Store",
+            description: "Login Store: the code, session and passkey stores over any ISO 9075 database, with their tables",
+            enabledTraits: ["Passkey"]
+        ),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
@@ -50,23 +60,54 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Email", package: "email"),
                 .product(name: "Email Account", package: "email"),
-                .product(name: "Google Key Uri Format", package: "google-key-uri-format"),
-                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
-                .product(name: "IETF RFC 6238", package: "ietf-rfc-6238"),
-                .product(name: "IETF RFC 6749", package: "ietf-rfc-6749"),
                 .product(name: "Interface", package: "interface"),
                 .product(name: "NIST FIPS 180", package: "nist-fips-180"),
                 .product(name: "NIST SP 800-63B", package: "nist-sp-800-63b"),
+                .product(name: "Secret", package: "secret"),
+                .product(name: "Time", package: "time"),
+            ]
+        ),
+        .target(
+            name: "Login Authenticator",
+            dependencies: [
+                .target(name: "Login"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Authenticator"])),
+                .product(name: "Google Key Uri Format", package: "google-key-uri-format", condition: .when(traits: ["Authenticator"])),
+                .product(name: "IETF RFC 6238", package: "ietf-rfc-6238", condition: .when(traits: ["Authenticator"])),
+                .product(name: "Time", package: "time", condition: .when(traits: ["Authenticator"])),
+            ]
+        ),
+        .target(
+            name: "Login Passkey",
+            dependencies: [
+                .target(name: "Login"),
+                .product(name: "Product Macro", package: "product"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Email Account", package: "email"),
+                .product(name: "Interface", package: "interface"),
+                .product(name: "NIST FIPS 180", package: "nist-fips-180"),
                 .product(name: "Secret", package: "secret"),
                 .product(name: "Time", package: "time"),
                 .product(name: "W3C WebAuthn", package: "w3c-webauthn"),
             ]
         ),
         .target(
+            name: "Login Provider",
+            dependencies: [
+                .target(name: "Login"),
+                .product(name: "Product Macro", package: "product", condition: .when(traits: ["Provider"])),
+                .product(name: "Email", package: "email", condition: .when(traits: ["Provider"])),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["Provider"])),
+                .product(name: "IETF RFC 6749", package: "ietf-rfc-6749", condition: .when(traits: ["Provider"])),
+            ]
+        ),
+        .target(
             name: "Login Store",
             dependencies: [
                 .target(name: "Login"),
+                .target(name: "Login Passkey"),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["Store"])),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Store"])),
                 .product(name: "Email Account", package: "email", condition: .when(traits: ["Store"])),
@@ -84,23 +125,28 @@ let package = Package(
         .target(
             name: "Login Test Support",
             dependencies: [
-                .target(name: "Login")
+                .target(name: "Login"),
+                .target(name: "Login Passkey"),
             ]
         ),
         .testTarget(
             name: "Login Tests",
             dependencies: [
                 .target(name: "Login"),
+                .target(name: "Login Authenticator"),
+                .target(name: "Login Passkey"),
+                .target(name: "Login Provider"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "Google Key Uri Format", package: "google-key-uri-format"),
-                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
-                .product(name: "IETF RFC 6749", package: "ietf-rfc-6749"),
+                .product(name: "Google Key Uri Format", package: "google-key-uri-format", condition: .when(traits: ["Authenticator"])),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["Provider"])),
+                .product(name: "IETF RFC 6749", package: "ietf-rfc-6749", condition: .when(traits: ["Provider"])),
             ]
         ),
         .testTarget(
             name: "Login Store Tests",
             dependencies: [
                 .target(name: "Login"),
+                .target(name: "Login Passkey"),
                 .target(name: "Login Store"),
                 .target(name: "Login Test Support"),
                 .product(name: "ISO 9075-3", package: "iso-9075-3", condition: .when(traits: ["Store"])),

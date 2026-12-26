@@ -2,6 +2,7 @@
     internal import Byte
     internal import ISO_9075_3
     internal import Login
+    internal import Login_Passkey
     internal import NIST_FIPS_180
     internal import SQL
     import SQL_Macros

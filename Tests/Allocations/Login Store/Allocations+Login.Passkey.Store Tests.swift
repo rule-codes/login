@@ -1,6 +1,7 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import Login
+    import Login_Passkey
     import Login_Store
     import Testing
 

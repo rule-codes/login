@@ -1,6 +1,7 @@
 #if Store
     import ISO_9075_3
     import Login
+    import Login_Passkey
     import Login_Store
     import Login_Test_Support
     import SQL

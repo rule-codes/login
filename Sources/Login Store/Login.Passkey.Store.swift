@@ -1,5 +1,6 @@
 #if Store
     public import Login
+    public import Login_Passkey
     public import SQL
     import SQL_Macros
 

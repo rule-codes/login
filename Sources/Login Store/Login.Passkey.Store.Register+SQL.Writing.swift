@@ -5,6 +5,7 @@
     internal import IETF_RFC_4648
     public import ISO_9075_3
     public import Login
+    public import Login_Passkey
     public import SQL
     public import SQL_Interface
     import SQL_Macros

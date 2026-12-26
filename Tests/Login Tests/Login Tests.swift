@@ -1,9 +1,21 @@
-import Byte
-import Google_Key_Uri_Format
-import IETF_RFC_3986
-import IETF_RFC_6749
 import Login
 import Testing
+
+#if Authenticator
+    import Byte
+    import Google_Key_Uri_Format
+    import Login_Authenticator
+#endif
+
+#if Passkey
+    import Login_Passkey
+#endif
+
+#if Provider
+    import IETF_RFC_3986
+    import IETF_RFC_6749
+    import Login_Provider
+#endif
 
 @Suite
 struct `Login Tests` {
@@ -109,14 +121,16 @@ struct `Login Tests` {
         #expect(spent.isFresh(at: Self.at(300)))
     }
 
-    @Test
-    func `a passkey challenge is live for five minutes and matches only its own secret`() throws {
-        var generator = Generator(seed: 5)
-        let (secret, challenge) = Login.Passkey.Challenge.issue(at: Self.at(50), using: &generator)
-        try challenge.check(secret, at: Self.at(349))
-        #expect(throws: Login.Passkey.Challenge.Error.expired) { try challenge.check(secret, at: Self.at(350)) }
-        #expect(throws: Login.Passkey.Challenge.Error.mismatch) { try challenge.check(Secret(using: &generator), at: Self.at(60)) }
-    }
+    #if Passkey
+        @Test
+        func `a passkey challenge is live for five minutes and matches only its own secret`() throws {
+            var generator = Generator(seed: 5)
+            let (secret, challenge) = Login.Passkey.Challenge.issue(at: Self.at(50), using: &generator)
+            try challenge.check(secret, at: Self.at(349))
+            #expect(throws: Login.Passkey.Challenge.Error.expired) { try challenge.check(secret, at: Self.at(350)) }
+            #expect(throws: Login.Passkey.Challenge.Error.mismatch) { try challenge.check(Secret(using: &generator), at: Self.at(60)) }
+        }
+    #endif
 
     @Test
     func `ten recovery codes, each usable once, typed loosely`() throws {
@@ -143,33 +157,35 @@ struct `Login Tests` {
         #expect(Login.Recovery.Codes.normalized("AB0C-1D2E") == "abocld2e")
     }
 
-    @Test
-    func `the authenticator app accepts RFC 6238 codes once, one step either side`() throws {
-        let app = try Login.Authenticator.App(secret: Array("12345678901234567890".utf8).map(Byte.init(bitPattern:)))
-        #expect(app.verify("287082", at: Self.at(59), after: nil) == 1)
-        #expect(app.verify("287 082", at: Self.at(59), after: nil) == 1)
-        #expect(app.verify("287082", at: Self.at(59), after: 1) == nil)
-        #expect(app.verify("287082", at: Self.at(89), after: 0) == 1)
-        #expect(app.verify("287082", at: Self.at(120), after: nil) == nil)
-        #expect(app.verify("000000", at: Self.at(59), after: nil) == nil)
-    }
+    #if Authenticator
+        @Test
+        func `the authenticator app accepts RFC 6238 codes once, one step either side`() throws {
+            let app = try Login.Authenticator.App(secret: Array("12345678901234567890".utf8).map(Byte.init(bitPattern:)))
+            #expect(app.verify("287082", at: Self.at(59), after: nil) == 1)
+            #expect(app.verify("287 082", at: Self.at(59), after: nil) == 1)
+            #expect(app.verify("287082", at: Self.at(59), after: 1) == nil)
+            #expect(app.verify("287082", at: Self.at(89), after: 0) == 1)
+            #expect(app.verify("287082", at: Self.at(120), after: nil) == nil)
+            #expect(app.verify("000000", at: Self.at(59), after: nil) == nil)
+        }
 
-    @Test
-    func `the authenticator app's address is the Key Uri Format`() throws {
-        let app = try Login.Authenticator.App(secret: Array("12345678901234567890".utf8).map(Byte.init(bitPattern:)))
-        #expect(
-            try app.key(issuer: "Example Co", account: "ada@example.org").text
-                == "otpauth://totp/Example%20Co:ada%40example.org?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
-                + "&issuer=Example%20Co&algorithm=SHA1&digits=6&period=30"
-        )
-    }
+        @Test
+        func `the authenticator app's address is the Key Uri Format`() throws {
+            let app = try Login.Authenticator.App(secret: Array("12345678901234567890".utf8).map(Byte.init(bitPattern:)))
+            #expect(
+                try app.key(issuer: "Example Co", account: "ada@example.org").text
+                    == "otpauth://totp/Example%20Co:ada%40example.org?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
+                    + "&issuer=Example%20Co&algorithm=SHA1&digits=6&period=30"
+            )
+        }
 
-    @Test
-    func `enrolment makes a 20-byte secret`() {
-        var generator = Generator(seed: 7)
-        let app = Login.Authenticator.App.enroll(using: &generator)
-        #expect(app.secret.count == 20)
-    }
+        @Test
+        func `enrolment makes a 20-byte secret`() {
+            var generator = Generator(seed: 7)
+            let app = Login.Authenticator.App.enroll(using: &generator)
+            #expect(app.secret.count == 20)
+        }
+    #endif
 
     @Test
     func `what a sign-in needs depends on its first factor, what the account holds and whether it chose passkeys only`() {
@@ -232,62 +248,64 @@ struct `Login Tests` {
         #expect(policy.digest(code, for: alice) != policy.digest(code, for: try Email.Address("bob@example.com")))
     }
 
-    static func provider(_ credentials: Login.Provider.Credentials) throws -> Login.Provider {
-        Login.Provider(
-            name: "example",
-            endpoint: Login.Provider.Endpoint(
-                authorization: try IETF.RFC.`3986`.URI("https://example.com/authorize"),
-                token: try IETF.RFC.`3986`.URI("https://example.com/token"),
-                profile: try IETF.RFC.`3986`.URI("https://example.com/me")
-            ),
-            scope: try IETF.RFC.`6749`.Scope("profile"),
-            credentials: credentials,
-            pkce: .optional
-        )
-    }
+    #if Provider
+        static func provider(_ credentials: Login.Provider.Credentials) throws -> Login.Provider {
+            Login.Provider(
+                name: "example",
+                endpoint: Login.Provider.Endpoint(
+                    authorization: try IETF.RFC.`3986`.URI("https://example.com/authorize"),
+                    token: try IETF.RFC.`3986`.URI("https://example.com/token"),
+                    profile: try IETF.RFC.`3986`.URI("https://example.com/me")
+                ),
+                scope: try IETF.RFC.`6749`.Scope("profile"),
+                credentials: credentials,
+                pkce: .optional
+            )
+        }
 
-    @Test
-    func `a provider's authorization address asks for its own scope unless one is given`() throws {
-        let provider = try Self.provider(.body)
-        let client = try IETF.RFC.`6749`.Client.Identifier("app")
-        let redirect = try IETF.RFC.`3986`.URI("https://app.example/back")
-        let state = try IETF.RFC.`6749`.State("xyz")
-        let asked = try provider.authorization(client: client, redirect: redirect, state: state)
-        #expect(asked.scope == provider.scope)
-        let text = provider.uri(asked).value
-        #expect(text.hasPrefix("https://example.com/authorize?response_type=code&client_id=app&"))
-        #expect(text.hasSuffix("&scope=profile&state=xyz"))
-        let email = try IETF.RFC.`6749`.Scope("email")
-        #expect(try provider.authorization(client: client, redirect: redirect, state: state, scope: email).scope == email)
-    }
+        @Test
+        func `a provider's authorization address asks for its own scope unless one is given`() throws {
+            let provider = try Self.provider(.body)
+            let client = try IETF.RFC.`6749`.Client.Identifier("app")
+            let redirect = try IETF.RFC.`3986`.URI("https://app.example/back")
+            let state = try IETF.RFC.`6749`.State("xyz")
+            let asked = try provider.authorization(client: client, redirect: redirect, state: state)
+            #expect(asked.scope == provider.scope)
+            let text = provider.uri(asked).value
+            #expect(text.hasPrefix("https://example.com/authorize?response_type=code&client_id=app&"))
+            #expect(text.hasSuffix("&scope=profile&state=xyz"))
+            let email = try IETF.RFC.`6749`.Scope("email")
+            #expect(try provider.authorization(client: client, redirect: redirect, state: state, scope: email).scope == email)
+        }
 
-    @Test
-    func `a token exchange sends the client's secret in the header or in the body, as the provider takes it`() throws {
-        let client = IETF.RFC.`6749`.Client.Password(
-            identifier: try IETF.RFC.`6749`.Client.Identifier("app"),
-            secret: try IETF.RFC.`6749`.Client.Secret("s3cret")
-        )
-        let code = try IETF.RFC.`6749`.Authorization.Code("abc")
-        let redirect = try IETF.RFC.`3986`.URI("https://app.example/back")
+        @Test
+        func `a token exchange sends the client's secret in the header or in the body, as the provider takes it`() throws {
+            let client = IETF.RFC.`6749`.Client.Password(
+                identifier: try IETF.RFC.`6749`.Client.Identifier("app"),
+                secret: try IETF.RFC.`6749`.Client.Secret("s3cret")
+            )
+            let code = try IETF.RFC.`6749`.Authorization.Code("abc")
+            let redirect = try IETF.RFC.`3986`.URI("https://app.example/back")
 
-        let header = try Self.provider(.basic).token(code: code, redirect: redirect, client: client)
-        #expect(header.endpoint.value == "https://example.com/token")
-        #expect(header.authorization == "Basic YXBwOnMzY3JldA==")
-        #expect(!header.body.contains("s3cret"))
-        #expect(!header.body.contains("client_id"))
+            let header = try Self.provider(.basic).token(code: code, redirect: redirect, client: client)
+            #expect(header.endpoint.value == "https://example.com/token")
+            #expect(header.authorization == "Basic YXBwOnMzY3JldA==")
+            #expect(!header.body.contains("s3cret"))
+            #expect(!header.body.contains("client_id"))
 
-        let body = try Self.provider(.body).token(code: code, redirect: redirect, client: client)
-        #expect(body.authorization == nil)
-        #expect(body.body.contains("grant_type=authorization_code&code=abc"))
-        #expect(body.body.hasSuffix("&client_id=app&client_secret=s3cret"))
-        #expect(body.body.split(separator: "&").filter { $0.hasPrefix("client_id=") }.count == 1)
-        #expect(Login.Provider.Exchange.accept == "application/json")
-    }
+            let body = try Self.provider(.body).token(code: code, redirect: redirect, client: client)
+            #expect(body.authorization == nil)
+            #expect(body.body.contains("grant_type=authorization_code&code=abc"))
+            #expect(body.body.hasSuffix("&client_id=app&client_secret=s3cret"))
+            #expect(body.body.split(separator: "&").filter { $0.hasPrefix("client_id=") }.count == 1)
+            #expect(Login.Provider.Exchange.accept == "application/json")
+        }
 
-    @Test
-    func `a profile needs only its provider and subject`() {
-        let profile = Login.Provider.Profile(provider: "example", subject: Login.Provider.Subject("42"))
-        #expect(profile.subject.text == "42")
-        #expect(profile.name == nil && profile.username == nil && profile.email == nil && profile.picture == nil)
-    }
+        @Test
+        func `a profile needs only its provider and subject`() {
+            let profile = Login.Provider.Profile(provider: "example", subject: Login.Provider.Subject("42"))
+            #expect(profile.subject.text == "42")
+            #expect(profile.name == nil && profile.username == nil && profile.email == nil && profile.picture == nil)
+        }
+    #endif
 }
