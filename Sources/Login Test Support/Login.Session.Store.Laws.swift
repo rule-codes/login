@@ -74,7 +74,7 @@ extension Login.Session.Store.Laws {
         let store = try await make()
         let session = try await open(store, for: "alice@example.com", at: start)
         let proofs = [Login.Proof(.emailCode, at: start), Login.Proof(.passkey, at: start + .seconds(1))]
-        try await store.prove(session.digest, with: proofs)
+        try await store.prove(session.digest, with: proofs[1])
         return try await store.find(session, at: start)?.proofs == proofs
     }
 
@@ -83,12 +83,33 @@ extension Login.Session.Store.Laws {
         let session = try await open(store, for: "alice@example.com", at: start)
         let none = try await store.spend(session.digest, factor: .passkey, at: start)
         let proofs = [Login.Proof(.emailCode, at: start), Login.Proof(.passkey, at: start)]
-        try await store.prove(session.digest, with: proofs)
+        try await store.prove(session.digest, with: proofs[1])
         let late = try await store.spend(session.digest, factor: .passkey, at: start + Login.Grant.stepUp + .seconds(1))
         let first = try await store.spend(session.digest, factor: .passkey, at: start + Login.Grant.stepUp)
         let second = try await store.spend(session.digest, factor: .passkey, at: start + Login.Grant.stepUp)
         let kept = try await store.find(session, at: start)?.proofs
         return !none && !late && first && !second && kept == [proofs[0], proofs[1].spending]
+    }
+
+    public static func overlapping(_ make: Make) async throws(Login.Session.Store.Failure) -> Bool {
+        let store = try await make()
+        for round in 0..<20 {
+            let session = try await open(store, for: "alice\(round)@example.com", at: start)
+            let (first, second) = (Login.Proof(.passkey, at: start), Login.Proof(.passkey, at: start + .seconds(1)))
+            try await store.prove(session.digest, with: first)
+            async let spent = store.spend(session.digest, factor: .passkey, at: start)
+            async let proven: Void = store.prove(session.digest, with: second)
+            let served: Bool
+            do {
+                served = try await spent
+                try await proven
+            } catch {
+                throw .unavailable
+            }
+            let held = try await store.find(session, at: start)?.proofs
+            guard served, held == [Login.Proof(.emailCode, at: start), first.spending, second] else { return false }
+        }
+        return true
     }
 
     public static func listing(_ make: Make) async throws(Login.Session.Store.Failure) -> Bool {

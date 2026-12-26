@@ -57,6 +57,11 @@
         }
 
         @Test
+        func `the session store keeps the overlapping law: a proof that is spent stays spent while another is written`() async throws {
+            #expect(try await Login.Session.Store.Laws.overlapping(Self.make))
+        }
+
+        @Test
         func `the session store keeps the listing law`() async throws {
             #expect(try await Login.Session.Store.Laws.listing(Self.make))
         }

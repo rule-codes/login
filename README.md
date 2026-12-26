@@ -148,6 +148,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Login.Session.Store.Laws.forgetting(_:)`
 - `Login.Session.Store.Laws.lifetime(_:)`
 - `Login.Session.Store.Laws.listing(_:)`
+- `Login.Session.Store.Laws.overlapping(_:)`
 - `Login.Session.Store.Laws.proving(_:)`
 - `Login.Session.Store.Laws.spending(_:)`
 - `Login.Session.Store.Laws.sweeping(_:)`

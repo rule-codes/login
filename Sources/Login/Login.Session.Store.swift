@@ -32,7 +32,7 @@ extension Login.Session {
 
             func fail(_ digest: NIST.FIPS.`180`.Digest) async throws(Login.Session.Store.Failure) -> Bool
 
-            func prove(_ digest: NIST.FIPS.`180`.Digest, with proofs: [Login.Proof]) async throws(Login.Session.Store.Failure)
+            func prove(_ digest: NIST.FIPS.`180`.Digest, with proof: Login.Proof) async throws(Login.Session.Store.Failure)
 
             func spend(_ digest: NIST.FIPS.`180`.Digest, factor: Login.Factor, at moment: Time.Instant) async throws(Login.Session.Store.Failure) -> Bool
 

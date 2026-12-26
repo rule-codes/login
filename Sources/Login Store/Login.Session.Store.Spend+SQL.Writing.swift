@@ -8,7 +8,7 @@
 
     extension Login.Session.Store.Spend: SQL.Writing {
         public static func answer(_ asked: Input, _ connection: borrowing some SQL.Connection, in _: Void) throws(ISO.`9075`.`3`.Error) -> Bool {
-            guard let held = try Login.Session.Record.live(asked.digest, at: asked.moment).fetch.one(connection)?.proofs,
+            guard let held = try Login.Session.Record.live(asked.digest, at: asked.moment).held().fetch.one(connection)?.proofs,
                 let grant = Login.Grant(proofs: [Login.Proof](encoded: held)).spending(asked.factor, at: asked.moment)
             else { return false }
             let proofs = grant.proofs.encoded
