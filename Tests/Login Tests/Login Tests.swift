@@ -150,14 +150,17 @@ struct `Login Tests` {
                 flagged: false
             )
             let party = W3C.WebAuthn.RelyingParty(id: "example.org", name: "Example", origins: ["https://example.org"], userVerification: .preferred)
-            let created = Login.Passkey.creation(for: account, handle: [1, 2, 3], challenge: challenge, excluding: [held], relyingParty: party)
+            let created = try Login.Passkey.creation(for: account, handle: [1, 2, 3], challenge: challenge, excluding: [held], relyingParty: party)
             let options = String(decoding: created, as: UTF8.self)
             #expect(options.contains(#""user":{"id":"AQID","name":"alice@example.com","displayName":"alice@example.com"}"#))
             #expect(options.contains("\"challenge\":\"\(challenge.encoded)\""))
             #expect(options.contains(#""excludeCredentials":[{"type":"public-key","id":"BAUG","transports":["internal"]}]"#))
-            let requested = String(decoding: Login.Passkey.request(challenge: challenge, relyingParty: party), as: UTF8.self)
+            let requested = String(decoding: try Login.Passkey.request(challenge: challenge, relyingParty: party), as: UTF8.self)
             #expect(requested.contains("\"challenge\":\"\(challenge.encoded)\""))
             #expect(requested.contains(#""rpId":"example.org""#))
+            #expect(throws: W3C.WebAuthn.CreationOptions.Error.userID) {
+                try Login.Passkey.creation(for: account, handle: [], challenge: challenge, excluding: [], relyingParty: party)
+            }
         }
     #endif
 

@@ -12,8 +12,8 @@
             challenge: Secret,
             excluding held: [Login.Passkey.Entry],
             relyingParty: W3C.WebAuthn.RelyingParty
-        ) -> [UInt8] {
-            W3C.WebAuthn.CreationOptions(
+        ) throws(W3C.WebAuthn.CreationOptions.Error) -> [UInt8] {
+            try W3C.WebAuthn.CreationOptions(
                 relyingParty: relyingParty,
                 userID: handle,
                 userName: account.description,
@@ -23,8 +23,11 @@
             ).json
         }
 
-        public static func request(challenge: Secret, relyingParty: W3C.WebAuthn.RelyingParty) -> [UInt8] {
-            W3C.WebAuthn.RequestOptions(relyingParty: relyingParty, challenge: challenge.bytes.map(\.bitPattern)).json
+        public static func request(
+            challenge: Secret,
+            relyingParty: W3C.WebAuthn.RelyingParty
+        ) throws(W3C.WebAuthn.RequestOptions.Error) -> [UInt8] {
+            try W3C.WebAuthn.RequestOptions(relyingParty: relyingParty, challenge: challenge.bytes.map(\.bitPattern)).json
         }
     }
 #endif
