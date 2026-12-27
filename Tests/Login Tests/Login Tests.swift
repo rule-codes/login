@@ -8,7 +8,9 @@ import Testing
 #endif
 
 #if Passkey
+    import Email_Account
     import Login_Passkey
+    import W3C_WebAuthn
 #endif
 
 #if Provider
@@ -129,6 +131,33 @@ struct `Login Tests` {
             try challenge.check(secret, at: Self.at(349))
             #expect(throws: Login.Passkey.Challenge.Error.expired) { try challenge.check(secret, at: Self.at(350)) }
             #expect(throws: Login.Passkey.Challenge.Error.mismatch) { try challenge.check(Secret(using: &generator), at: Self.at(60)) }
+        }
+
+        @Test
+        func `passkey creation options name the account and its challenge, and exclude the passkeys it holds`() throws {
+            var generator = Generator(seed: 9)
+            let challenge = Secret(using: &generator)
+            let account = try Email.Account("alice@example.com")
+            let held = Login.Passkey.Entry(
+                id: [4, 5, 6],
+                account: account,
+                name: "Laptop",
+                created: Self.at(0),
+                used: nil,
+                aaguid: try #require(W3C.WebAuthn.AAGUID(bytes: [UInt8](repeating: 0, count: 16))),
+                transports: [.internal],
+                backup: Login.Passkey.Backup(eligible: true, synced: true),
+                flagged: false
+            )
+            let party = W3C.WebAuthn.RelyingParty(id: "example.org", name: "Example", origins: ["https://example.org"], userVerification: .preferred)
+            let created = Login.Passkey.creation(for: account, handle: [1, 2, 3], challenge: challenge, excluding: [held], relyingParty: party)
+            let options = String(decoding: created, as: UTF8.self)
+            #expect(options.contains(#""user":{"id":"AQID","name":"alice@example.com","displayName":"alice@example.com"}"#))
+            #expect(options.contains("\"challenge\":\"\(challenge.encoded)\""))
+            #expect(options.contains(#""excludeCredentials":[{"type":"public-key","id":"BAUG","transports":["internal"]}]"#))
+            let requested = String(decoding: Login.Passkey.request(challenge: challenge, relyingParty: party), as: UTF8.self)
+            #expect(requested.contains("\"challenge\":\"\(challenge.encoded)\""))
+            #expect(requested.contains(#""rpId":"example.org""#))
         }
     #endif
 

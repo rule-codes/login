@@ -1,4 +1,5 @@
 #if Store
+    import Email_Account
     import ISO_9075_3
     import Login
     import Login_Store
@@ -29,6 +30,14 @@
             }
             try await migrator.migrate(database)
             return Login.Session.Store(database: database)
+        }
+
+        @Test
+        func `a session store that cannot reach its table says it is unavailable`() async throws {
+            let store = Login.Session.Store(database: try SQLite.Database())
+            await #expect(throws: Login.Session.Store.Failure.unavailable) {
+                _ = try await store.list(try Email.Account("alice@example.com"), at: Time.Instant(secondsSinceUnixEpoch: 0), limit: 1)
+            }
         }
 
         @Test

@@ -58,6 +58,30 @@
         }
 
         @Test
+        func `a signature counter that falls back refuses the sign-in and flags the passkey`() async throws {
+            let database = try SQLite.Database()
+            let store = try await Self.store(over: database)
+            #expect(try await Login.Passkey.Store.Laws.registration { () throws(Login.Passkey.Store.Failure) in store })
+            let counted = try await database.write { connection in
+                try connection.execute(#"UPDATE "passkeys" SET "signCount" = 7"#)
+            }
+            #expect(counted == 1)
+            #expect(!(try await Login.Passkey.Store.Laws.signing { () throws(Login.Passkey.Store.Failure) in store }))
+            let flagged = try await database.write { connection in
+                try connection.execute(#"UPDATE "passkeys" SET "name" = "name" WHERE "flagged""#)
+            }
+            #expect(flagged == 1)
+        }
+
+        @Test
+        func `a passkey store that cannot reach its table says it is unavailable`() async throws {
+            let store = Login.Passkey.Store(database: try SQLite.Database())
+            await #expect(throws: Login.Passkey.Store.Failure.unavailable) {
+                _ = try await store.owner([1])
+            }
+        }
+
+        @Test
         func `the passkey store keeps the registration law`() async throws {
             #expect(try await Login.Passkey.Store.Laws.registration(Self.make))
         }
