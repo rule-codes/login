@@ -1,0 +1,30 @@
+[
+  {
+    "place": "Sources/Login Authenticator/Login.Authenticator.App.swift enroll call",
+    "digest": "2cc6e603112a6fa3-782caefc20693a33",
+    "claim": "safe",
+    "reason": "The initializer takes secret as [Byte], so the element that random makes is a Byte, and never an ASCII.Code or a Finite.Ordinal, whose initializers hold the traps the tool names. The count is the literal 20.",
+    "writer": 9625
+  },
+  {
+    "place": "Sources/Login/Login.Code.Policy.swift draw index",
+    "digest": "63b388f4242f39f2-b9714d7201b96ccb",
+    "claim": "safe",
+    "reason": "Int.random gives a number from 0 up to but not including the count of the same letters, which is a let, so it is an index of them. The range is not empty: see the reason of the call beside it.",
+    "writer": 9625
+  },
+  {
+    "place": "Sources/Login/Login.Code.Policy.swift draw unseen",
+    "digest": "933c7a940e04ffcd-b9714d7201b96ccb",
+    "claim": "safe",
+    "reason": "Int.random(in:using:) stops for an empty range only. The range goes to the count of alphabet.letters, and an Alphabet holds two or more: init?(_:) returns nil unless a letter differs from the first, and the private init writes a first and a second letter. randomElement(using:) was tried and allocates once for each letter drawn.",
+    "writer": 9625
+  },
+  {
+    "place": "Sources/Login/Login.Recovery.Codes.swift generate call",
+    "digest": "df8018ee2701255f-1c8ec5fadc40adaa",
+    "claim": "safe",
+    "reason": "The element is spelled in the call, [Byte], so random makes a Byte, and never an ASCII.Code or a Finite.Ordinal, whose initializers hold the traps the tool names. The count is the literal 10.",
+    "writer": 9625
+  }
+]

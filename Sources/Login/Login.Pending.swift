@@ -38,7 +38,7 @@ extension Login.Pending {
         using generator: inout some RandomNumberGenerator
     ) -> (secret: Secret, pending: Self) {
         let secret = Secret(using: &generator)
-        let pending = Self(digest: secret.digest, binding: browser.digest, first: first, expiry: first.instant + lifetime, remaining: attempts)
+        let pending = Self(digest: secret.digest, binding: browser.digest, first: first, expiry: first.instant.advanced(clamping: lifetime), remaining: attempts)
         return (secret, pending)
     }
 

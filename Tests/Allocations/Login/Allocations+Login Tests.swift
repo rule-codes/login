@@ -24,7 +24,7 @@
         static var instant: Time.Instant { Time.Instant(secondsSinceUnixEpoch: 1000) }
 
         static var policy: Login.Code.Policy {
-            Login.Code.Policy(alphabet: Array("ABCDEFGHJKLMNPQRSTUVWXYZ23456789"), length: 6, lifetime: .seconds(600))
+            Login.Code.Policy(alphabet: .digits, length: 6, lifetime: .seconds(600))
         }
 
         static var digest: NIST.FIPS.`180`.Digest {
@@ -46,6 +46,15 @@
             let proofs = [Self.proof]
             Self.record("Login.Grant.init(proofs:)", expected: 0) {
                 Benchmark.consume(Login.Grant(proofs: proofs))
+            }
+        }
+
+        // CEILING: the grant that is left holds its proofs in a new array.
+        @Test
+        func `Login.Grant.spending(_:at:window:) copies its proofs once`() {
+            let grant = Login.Grant(proofs: [Self.proof])
+            Self.record("Login.Grant.spending(_:at:window:)", expected: 1) {
+                Benchmark.consume(grant.spending(.passkey, at: Self.instant))
             }
         }
 
@@ -182,14 +191,14 @@
         func `Login.Code.Policy.code(_:) normalises its input`() {
             let policy = Self.policy
             Self.record("Login.Code.Policy.code(_:)", expected: 4) {
-                Benchmark.consume(policy.code("ABC-234"))
+                Benchmark.consume(policy.code("123-456"))
             }
         }
 
         @Test
         func `Login.Code.Policy.digest(_:for:) hashes the address and code`() throws {
             let policy = Self.policy
-            let code = try #require(policy.code("ABC234"))
+            let code = try #require(policy.code("123456"))
             let address = try Email.Address("a@example.com")
             Self.record("Login.Code.Policy.digest(_:for:)", expected: 3) {
                 Benchmark.consume(policy.digest(code, for: address))
@@ -198,7 +207,7 @@
 
         @Test
         func `Login.Code.Policy.init(alphabet:length:lifetime:gap:attempts:window:) keeps its alphabet`() {
-            let alphabet = Array("0123456789")
+            let alphabet = Login.Code.Alphabet.digits
             Self.record("Login.Code.Policy.init(alphabet:length:lifetime:gap:attempts:window:)", expected: 0) {
                 Benchmark.consume(Login.Code.Policy(alphabet: alphabet, length: 6, lifetime: .seconds(60)))
             }

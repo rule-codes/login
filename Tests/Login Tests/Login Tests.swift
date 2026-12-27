@@ -131,6 +131,8 @@ struct `Login Tests` {
             try challenge.check(secret, at: Self.at(349))
             #expect(throws: Login.Passkey.Challenge.Error.expired) { try challenge.check(secret, at: Self.at(350)) }
             #expect(throws: Login.Passkey.Challenge.Error.mismatch) { try challenge.check(Secret(using: &generator), at: Self.at(60)) }
+            let last = Self.at(.max).advanced(clamping: .seconds(1))
+            #expect(Login.Passkey.Challenge.issue(at: last, using: &generator).challenge.expiry == last)
         }
 
         @Test
@@ -199,6 +201,7 @@ struct `Login Tests` {
             #expect(app.verify("287082", at: Self.at(89), after: 0) == 1)
             #expect(app.verify("287082", at: Self.at(120), after: nil) == nil)
             #expect(app.verify("000000", at: Self.at(59), after: nil) == nil)
+            #expect(app.verify("287082", at: Self.at(-1), after: nil) == nil)
         }
 
         @Test
@@ -212,9 +215,9 @@ struct `Login Tests` {
         }
 
         @Test
-        func `enrolment makes a 20-byte secret`() {
+        func `enrolment makes a 20-byte secret`() throws {
             var generator = Generator(seed: 7)
-            let app = Login.Authenticator.App.enroll(using: &generator)
+            let app = try Login.Authenticator.App.enroll(using: &generator)
             #expect(app.secret.count == 20)
         }
     #endif
@@ -228,6 +231,7 @@ struct `Login Tests` {
         #expect(Login.Requirement.after(.provider, holding: held, passkey: .required, trusting: [.passkey, .provider]) == .passkey)
         #expect(Login.Requirement.after(.emailCode, holding: [.authenticatorApp], passkey: .required) == .secondFactor)
         #expect(Login.Requirement.after(.emailCode, holding: [], passkey: .accepted) == .oneFactor)
+        #expect(Login.Requirement.after(.passkey, holding: held, passkey: .accepted) == .oneFactor)
     }
 
     @Test
@@ -261,19 +265,45 @@ struct `Login Tests` {
 
     @Test
     func `a code is drawn from its policy's alphabet and read back loosely`() throws {
-        let policy = Login.Code.Policy(alphabet: Array("ABCDEFGHJKLMNPQRSTUVWXYZ23456789"), length: 6, lifetime: .seconds(600))
+        let policy = Login.Code.Policy(alphabet: .letters, length: 6, lifetime: .seconds(600))
         var generator = Generator(seed: 8)
         let code = policy.draw(using: &generator)
         #expect(code.text.count == 6)
-        #expect(code.text.allSatisfy { policy.alphabet.contains($0) })
+        #expect(code.text.allSatisfy { policy.alphabet.letters.contains($0) })
         #expect(policy.code(" " + code.text.lowercased() + " ") == code)
         #expect(policy.code("ABCDE") == nil)
         #expect(policy.code("ABCDE1") == nil)
     }
 
     @Test
+    func `an alphabet has at least two different letters`() throws {
+        #expect(Login.Code.Alphabet([]) == nil)
+        #expect(Login.Code.Alphabet(["A"]) == nil)
+        #expect(Login.Code.Alphabet(["A", "A"]) == nil)
+        #expect(try #require(Login.Code.Alphabet(["A", "B"])).letters == ["A", "B"])
+        #expect(String(Login.Code.Alphabet.digits.letters) == "0123456789")
+        #expect(String(Login.Code.Alphabet.letters.letters) == "ABCDEFGHJKLMNPQRSTUVWXYZ23456789")
+    }
+
+    @Test
+    func `a policy whose codes have no letters accepts no code`() {
+        let policy = Login.Code.Policy(alphabet: .digits, length: 0, lifetime: .seconds(600))
+        #expect(policy.code("") == nil)
+        #expect(policy.code(" - ") == nil)
+    }
+
+    @Test
+    func `a sign-in begun at the last moment that time can state expires at that moment`() {
+        var generator = Generator(seed: 10)
+        let last = Self.at(.max).advanced(clamping: .seconds(1))
+        let browser = Secret(using: &generator)
+        let (_, pending) = Login.Pending.begin(after: Login.Proof(.emailCode, at: last), browser: browser, using: &generator)
+        #expect(pending.expiry == last)
+    }
+
+    @Test
     func `a code's digest is bound to its address`() throws {
-        let policy = Login.Code.Policy(alphabet: Array("0123456789"), length: 6, lifetime: .seconds(900))
+        let policy = Login.Code.Policy(alphabet: .digits, length: 6, lifetime: .seconds(900))
         let code = try #require(policy.code("123456"))
         let alice = try Email.Address("alice@example.com")
         #expect(policy.digest(code, for: alice) == policy.digest(code, for: try Email.Address("ALICE@example.com")))

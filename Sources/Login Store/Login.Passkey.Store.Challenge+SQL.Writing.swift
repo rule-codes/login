@@ -18,7 +18,7 @@
                 digest: asked.secret.digest,
                 account: asked.account?.description ?? "",
                 binding: asked.browser?.digest.hex ?? "",
-                expires: moment + Login.Passkey.Challenge.lifetime
+                expires: moment.advanced(clamping: Login.Passkey.Challenge.lifetime)
             )
             try Login.Passkey.Challenge.Record.insert { row }.execute(connection)
         }

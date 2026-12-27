@@ -8,7 +8,7 @@ extension Array where Element == Login.Proof {
         var rest = text[...]
         while !rest.isEmpty {
             let item = rest.prefix { $0 != "," }
-            rest = rest[item.endIndex...].dropFirst()
+            rest = rest.drop { $0 != "," }.dropFirst()
             let spent = item.hasSuffix(Self.spent)
             let proof = spent ? item.dropLast(Self.spent.count) : item
             guard let at = proof.firstIndex(of: "@"), let factor = Login.Factor(rawValue: String(proof[..<at])),

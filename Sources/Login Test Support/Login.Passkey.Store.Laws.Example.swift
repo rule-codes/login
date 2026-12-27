@@ -8,11 +8,18 @@
 
     extension Login.Passkey.Store.Laws.Example {
         static func bytes(_ hex: String) -> [UInt8] {
-            let digits = Array(hex.utf8)
-            func value(_ digit: UInt8) -> UInt8 {
-                digit >= UInt8(ascii: "a") ? digit - UInt8(ascii: "a") + 10 : digit - UInt8(ascii: "0")
+            var bytes: [UInt8] = []
+            var high: UInt8?
+            for digit in hex.utf8 {
+                let value = (digit & 0x0f) &+ (digit >> 6) &* 9
+                if let first = high {
+                    bytes.append(first << 4 | value)
+                    high = nil
+                } else {
+                    high = value
+                }
             }
-            return stride(from: 0, to: digits.count, by: 2).map { value(digits[$0]) << 4 | value(digits[$0 + 1]) }
+            return bytes
         }
 
         static var registrationChallenge: String {

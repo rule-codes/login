@@ -21,7 +21,10 @@
         }
 
         static func store() async throws -> Login.Session.Store {
-            let database = try SQLite.Database()
+            try await store(over: SQLite.Database())
+        }
+
+        static func store(over database: SQLite.Database) async throws -> Login.Session.Store {
             var migrator = SQL.Migrator<SQLite.Database>()
             migrator.register("Login 1") { (connection: borrowing SQLite.Database.Connection) throws(ISO.`9075`.`3`.Error) in
                 for statement in Login.Session.Store.statements {
@@ -38,6 +41,51 @@
             await #expect(throws: Login.Session.Store.Failure.unavailable) {
                 _ = try await store.list(try Email.Account("alice@example.com"), at: Time.Instant(secondsSinceUnixEpoch: 0), limit: 1)
             }
+        }
+
+        @Test
+        func `a session opened at the first or the last second that time can state does not stop the store`() async throws {
+            let store = try await Self.store()
+            let account = try Email.Account("alice@example.com")
+            var generator = SystemRandomNumberGenerator()
+            let (first, last) = (Time.Instant(secondsSinceUnixEpoch: .min), Time.Instant(secondsSinceUnixEpoch: .max))
+            let early = Login.Session(token: Secret(using: &generator))
+            try await store.open(early, for: account, proofs: [], browser: Secret(using: &generator), agent: "agent", at: first)
+            try await store.touch(early.digest, at: first)
+            #expect(try await store.find(early, at: first)?.used == first)
+            let late = Login.Session(token: Secret(using: &generator))
+            try await store.open(late, for: account, proofs: [], browser: Secret(using: &generator), agent: "agent", at: last)
+            #expect(try await store.find(late, at: last - .seconds(1))?.expiry == last)
+        }
+
+        @Test(arguments: [#"UPDATE "sessions" SET "browser" = '!'"#, #"UPDATE "sessions" SET "email" = 'nobody'"#] as [ISO.`9075`.`2`.Fragment])
+        func `a stored session whose browser or account cannot be read is no session`(damage: ISO.`9075`.`2`.Fragment) async throws {
+            let database = try SQLite.Database()
+            let store = try await Self.store(over: database)
+            var generator = SystemRandomNumberGenerator()
+            let session = Login.Session(token: Secret(using: &generator))
+            let start = Time.Instant(secondsSinceUnixEpoch: 1_800_000_000)
+            let account = try Email.Account("alice@example.com")
+            try await store.open(session, for: account, proofs: [], browser: Secret(using: &generator), agent: "agent", at: start)
+            #expect(try await store.find(session, at: start) != nil)
+            let damaged = try await database.write { connection in try connection.execute(damage) }
+            #expect(damaged == 1)
+            #expect(try await store.find(session, at: start) == nil)
+        }
+
+        @Test
+        func `opening a session clears the expired ones`() async throws {
+            let database = try SQLite.Database()
+            let store = try await Self.store(over: database)
+            var generator = SystemRandomNumberGenerator()
+            let start = Time.Instant(secondsSinceUnixEpoch: 1_800_000_000)
+            let account = try Email.Account("alice@example.com")
+            for moment in [start, start + Login.Session.lifetime] {
+                let session = Login.Session(token: Secret(using: &generator))
+                try await store.open(session, for: account, proofs: [], browser: Secret(using: &generator), agent: "agent", at: moment)
+            }
+            let kept = try await database.write { connection in try connection.execute(#"UPDATE "sessions" SET "agent" = "agent""#) }
+            #expect(kept == 1)
         }
 
         @Test

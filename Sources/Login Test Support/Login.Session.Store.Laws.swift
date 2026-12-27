@@ -9,11 +9,13 @@ extension Login.Session.Store.Laws {
 
     static let start = Time.Instant(secondsSinceUnixEpoch: 1_800_000_000)
 
-    static func account(_ text: String) -> Email.Account {
+    static func after(_ delay: Duration) -> Time.Instant { start.advanced(clamping: delay) }
+
+    static func account(_ text: String) throws(Login.Session.Store.Failure) -> Email.Account {
         do {
             return try Email.Account(text)
         } catch {
-            preconditionFailure("\(text) is an account")
+            throw .unavailable
         }
     }
 
@@ -41,29 +43,32 @@ extension Login.Session.Store.Laws {
 
     public static func lifetime(_ make: Make) async throws(Login.Session.Store.Failure) -> Bool {
         let store = try await make()
+        let alice = try account("alice@example.com")
         let session = try await open(store, for: "alice@example.com", at: start)
-        let last = try await store.find(session, at: start + Login.Session.lifetime - .seconds(1))
-        let after = try await store.find(session, at: start + Login.Session.lifetime)
-        return last?.account == account("alice@example.com") && last?.proofs == [Login.Proof(.emailCode, at: start)] && after == nil
+        let last = try await store.find(session, at: after(Login.Session.lifetime - .seconds(1)))
+        let after = try await store.find(session, at: after(Login.Session.lifetime))
+        return last?.account == alice && last?.proofs == [Login.Proof(.emailCode, at: start)] && after == nil
     }
 
     public static func touching(_ make: Make) async throws(Login.Session.Store.Failure) -> Bool {
         let store = try await make()
         let session = try await open(store, for: "alice@example.com", at: start)
-        try await store.touch(session.digest, at: start + Login.Session.precision - .seconds(1))
+        try await store.touch(session.digest, at: after(Login.Session.precision - .seconds(1)))
         let early = try await store.find(session, at: start)
-        try await store.touch(session.digest, at: start + Login.Session.precision)
+        try await store.touch(session.digest, at: after(Login.Session.precision))
         let due = try await store.find(session, at: start)
-        return early?.used == start && due?.used == start + Login.Session.precision
+        return early?.used == start && due?.used == after(Login.Session.precision)
     }
 
     public static func failures(_ make: Make) async throws(Login.Session.Store.Failure) -> Bool {
         let store = try await make()
         let session = try await open(store, for: "alice@example.com", at: start)
-        for _ in 1..<Int(clamping: Login.Session.attempts) {
+        var left = Login.Session.attempts.subtract.saturating(.one)
+        while left > .zero {
             let ended = try await store.fail(session.digest)
             let held = try await store.find(session, at: start)
             guard !ended, held != nil else { return false }
+            left = left.subtract.saturating(.one)
         }
         let ended = try await store.fail(session.digest)
         let held = try await store.find(session, at: start)
@@ -73,8 +78,9 @@ extension Login.Session.Store.Laws {
     public static func proving(_ make: Make) async throws(Login.Session.Store.Failure) -> Bool {
         let store = try await make()
         let session = try await open(store, for: "alice@example.com", at: start)
-        let proofs = [Login.Proof(.emailCode, at: start), Login.Proof(.passkey, at: start + .seconds(1))]
+        let proofs = [Login.Proof(.emailCode, at: start), Login.Proof(.passkey, at: after(.seconds(1)))]
         try await store.prove(session.digest, with: proofs[1])
+        try await store.prove(Login.Session(token: secret()).digest, with: proofs[1])
         return try await store.find(session, at: start)?.proofs == proofs
     }
 
@@ -84,9 +90,9 @@ extension Login.Session.Store.Laws {
         let none = try await store.spend(session.digest, factor: .passkey, at: start)
         let proofs = [Login.Proof(.emailCode, at: start), Login.Proof(.passkey, at: start)]
         try await store.prove(session.digest, with: proofs[1])
-        let late = try await store.spend(session.digest, factor: .passkey, at: start + Login.Grant.stepUp + .seconds(1))
-        let first = try await store.spend(session.digest, factor: .passkey, at: start + Login.Grant.stepUp)
-        let second = try await store.spend(session.digest, factor: .passkey, at: start + Login.Grant.stepUp)
+        let late = try await store.spend(session.digest, factor: .passkey, at: after(Login.Grant.stepUp + .seconds(1)))
+        let first = try await store.spend(session.digest, factor: .passkey, at: after(Login.Grant.stepUp))
+        let second = try await store.spend(session.digest, factor: .passkey, at: after(Login.Grant.stepUp))
         let kept = try await store.find(session, at: start)?.proofs
         return !none && !late && first && !second && kept == [proofs[0], proofs[1].spending]
     }
@@ -95,7 +101,7 @@ extension Login.Session.Store.Laws {
         let store = try await make()
         for round in 0..<20 {
             let session = try await open(store, for: "alice\(round)@example.com", at: start)
-            let (first, second) = (Login.Proof(.passkey, at: start), Login.Proof(.passkey, at: start + .seconds(1)))
+            let (first, second) = (Login.Proof(.passkey, at: start), Login.Proof(.passkey, at: after(.seconds(1))))
             try await store.prove(session.digest, with: first)
             async let spent = store.spend(session.digest, factor: .passkey, at: start)
             async let proven: Void = store.prove(session.digest, with: second)
@@ -115,16 +121,16 @@ extension Login.Session.Store.Laws {
     public static func listing(_ make: Make) async throws(Login.Session.Store.Failure) -> Bool {
         let store = try await make()
         let first = try await open(store, for: "alice@example.com", at: start)
-        let second = try await open(store, for: "alice@example.com", at: start + .seconds(1))
-        _ = try await open(store, for: "bob@example.com", at: start + .seconds(2))
-        let all = try await store.list(account("alice@example.com"), at: start + .seconds(3), limit: 10)
-        let newest = try await store.list(account("alice@example.com"), at: start + .seconds(3), limit: 1)
+        let second = try await open(store, for: "alice@example.com", at: after(.seconds(1)))
+        _ = try await open(store, for: "bob@example.com", at: after(.seconds(2)))
+        let all = try await store.list(account("alice@example.com"), at: after(.seconds(3)), limit: 10)
+        let newest = try await store.list(account("alice@example.com"), at: after(.seconds(3)), limit: 1)
         return all.map(\.digest) == [second.digest, first.digest] && newest.map(\.digest) == [second.digest]
     }
 
     public static func closing(_ make: Make) async throws(Login.Session.Store.Failure) -> Bool {
         let store = try await make()
-        let alice = account("alice@example.com")
+        let alice = try account("alice@example.com")
         let current = try await open(store, for: "alice@example.com", at: start)
         let other = try await open(store, for: "alice@example.com", at: start)
         let stranger = try await open(store, for: "bob@example.com", at: start)
@@ -160,9 +166,10 @@ extension Login.Session.Store.Laws {
 
     public static func copying(_ make: Make) async throws(Login.Session.Store.Failure) -> Bool {
         let store = try await make()
+        let alice = try account("alice@example.com")
         let session = try await open(store, for: "alice@example.com", at: start)
         let second = Login.Session(token: secret())
-        let later = start + .seconds(10)
+        let later = after(.seconds(10))
         let copy = try await store.copy(session.digest, to: second, browser: secret(), agent: "other", at: later)
         let found = try await store.find(second, at: later)
         let lapsed = try await store.copy(
@@ -170,9 +177,9 @@ extension Login.Session.Store.Laws {
             to: Login.Session(token: secret()),
             browser: secret(),
             agent: "other",
-            at: start + Login.Session.lifetime
+            at: after(Login.Session.lifetime)
         )
-        return copy == found && found?.account == account("alice@example.com") && found?.expiry == start + Login.Session.lifetime
+        return copy == found && found?.account == alice && found?.expiry == after(Login.Session.lifetime)
             && found?.proofs == [Login.Proof(.emailCode, at: start, spent: true)] && found?.started == later && lapsed == nil
     }
 

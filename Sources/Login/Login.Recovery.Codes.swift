@@ -18,12 +18,17 @@ extension Login.Recovery.Codes {
 
     public static func generate(using generator: inout some RandomNumberGenerator) -> (codes: [String], stored: Self) {
         var codes: [String] = []
+        codes.reserveCapacity(count)
         for _ in 0..<count {
             let bytes = [Byte].random(count: 10, using: &generator)
             let letters = IETF.RFC.`4648`.Base32.encode(bytes, padding: .omitted)
             let text = String(decoding: letters.map(\.underlying), as: UTF8.self).lowercased()
-            let groups = stride(from: 0, to: 16, by: 4).map { start in String(text.dropFirst(start).prefix(4)) }
-            codes.append(groups.joined(separator: "-"))
+            var code = ""
+            for (place, letter) in text.enumerated() {
+                if place > 0 && place.isMultiple(of: 4) { code.append("-") }
+                code.append(letter)
+            }
+            codes.append(code)
         }
         return (codes, Self(digests: codes.map(Self.digest)))
     }
@@ -52,8 +57,11 @@ extension Login.Recovery.Codes {
             matched = index
         }
         guard let matched else { return nil }
-        var left = digests
-        left.remove(at: matched)
+        var left: [NIST.FIPS.`180`.Digest] = []
+        left.reserveCapacity(digests.count)
+        for index in digests.indices where index != matched {
+            left.append(digests[index])
+        }
         return Self(digests: left)
     }
 

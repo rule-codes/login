@@ -21,7 +21,7 @@
 
         public static func issue(at now: Time.Instant, using generator: inout some RandomNumberGenerator) -> (secret: Secret, challenge: Self) {
             let secret = Secret(using: &generator)
-            return (secret, Self(digest: secret.digest, expiry: now + lifetime))
+            return (secret, Self(digest: secret.digest, expiry: now.advanced(clamping: lifetime)))
         }
 
         public func check(_ secret: Secret, at now: Time.Instant) throws(Error) {

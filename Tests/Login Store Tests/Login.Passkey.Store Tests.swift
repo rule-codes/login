@@ -73,6 +73,46 @@
             #expect(flagged == 1)
         }
 
+        @Test(arguments: [#"UPDATE "passkeys" SET "id" = '!'"#, #"UPDATE "passkeys" SET "email" = 'nobody'"#] as [ISO.`9075`.`2`.Fragment])
+        func `a stored passkey whose id or account cannot be read is no passkey`(damage: ISO.`9075`.`2`.Fragment) async throws {
+            let database = try SQLite.Database()
+            let store = try await Self.store(over: database)
+            #expect(try await Login.Passkey.Store.Laws.registration { () throws(Login.Passkey.Store.Failure) in store })
+            let alice = try Email.Account("alice@example.com")
+            let credential = try #require(try await store.list(alice, limit: 1).first?.id)
+            #expect(try await store.owner(credential) == alice)
+            let damaged = try await database.write { connection in try connection.execute(damage) }
+            #expect(damaged == 1)
+            #expect(try await store.owner(credential) == nil)
+            #expect(try await store.list(alice, limit: 1).isEmpty)
+        }
+
+        @Test
+        func `a stored passkey whose authenticator model cannot be read has the model zero`() async throws {
+            let database = try SQLite.Database()
+            let store = try await Self.store(over: database)
+            #expect(try await Login.Passkey.Store.Laws.registration { () throws(Login.Passkey.Store.Failure) in store })
+            let damaged = try await database.write { connection in try connection.execute(#"UPDATE "passkeys" SET "aaguid" = '!'"#) }
+            #expect(damaged == 1)
+            #expect(try await store.list(try Email.Account("alice@example.com"), limit: 1).first?.aaguid == .zero)
+        }
+
+        @Test
+        func `a new challenge clears the expired ones, and a forgotten account keeps none`() async throws {
+            let database = try SQLite.Database()
+            let store = try await Self.store(over: database)
+            let alice = try Email.Account("alice@example.com")
+            var generator = SystemRandomNumberGenerator()
+            let start = Time.Instant(secondsSinceUnixEpoch: 1_800_000_000)
+            try await store.challenge(Secret(using: &generator), for: alice, browser: nil, at: start)
+            try await store.challenge(Secret(using: &generator), for: alice, browser: nil, at: start + Login.Passkey.Challenge.lifetime)
+            let kept = try await database.write { connection in try connection.execute(#"UPDATE "challenges" SET "binding" = "binding""#) }
+            #expect(kept == 1)
+            try await store.forget(alice)
+            let left = try await database.write { connection in try connection.execute(#"UPDATE "challenges" SET "binding" = "binding""#) }
+            #expect(left == 0)
+        }
+
         @Test
         func `a passkey store that cannot reach its table says it is unavailable`() async throws {
             let store = Login.Passkey.Store(database: try SQLite.Database())

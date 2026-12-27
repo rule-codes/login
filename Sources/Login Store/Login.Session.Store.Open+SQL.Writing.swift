@@ -15,7 +15,7 @@
             let row = Login.Session.Record(
                 digest: asked.session.digest,
                 account: asked.account.description,
-                expires: moment + Login.Session.lifetime,
+                expires: moment.advanced(clamping: Login.Session.lifetime),
                 proofs: asked.proofs.encoded,
                 failures: 0,
                 browser: asked.browser.digest.hex,

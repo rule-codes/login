@@ -5,7 +5,7 @@ public import NIST_FIPS_180
 
 extension Login.Code {
     public struct Policy: Hashable, Sendable {
-        public let alphabet: [Character]
+        public let alphabet: Alphabet
         public let length: Cardinal
         public let lifetime: Duration
         public let gap: Duration
@@ -13,14 +13,13 @@ extension Login.Code {
         public let window: Window?
 
         public init(
-            alphabet: [Character],
+            alphabet: Alphabet,
             length: Cardinal,
             lifetime: Duration,
             gap: Duration = .zero,
             attempts: Cardinal? = nil,
             window: Window? = nil
         ) {
-            precondition(alphabet.count > 1 && alphabet.count <= 256 && length > .zero, "a code has letters to choose from")
             self.alphabet = alphabet
             self.length = length
             self.lifetime = lifetime
@@ -34,15 +33,15 @@ extension Login.Code {
 extension Login.Code.Policy {
     public func draw(using generator: inout some RandomNumberGenerator) -> Login.Code {
         var text = ""
-        for _ in 0..<Int(clamping: length) {
-            text.append(alphabet[Int.random(in: 0..<alphabet.count, using: &generator)])
+        for _ in 0..<UInt(length) {
+            text.append(alphabet.letters[Int.random(in: 0..<alphabet.letters.count, using: &generator)])
         }
         return Login.Code(text: text)
     }
 
     public func code(_ input: some StringProtocol) -> Login.Code? {
         let text = String(input.filter { !$0.isWhitespace && $0 != "-" }).uppercased()
-        guard text.count == Int(clamping: length), text.allSatisfy({ alphabet.contains($0) }) else { return nil }
+        guard !text.isEmpty, text.count == Int(clamping: length), text.allSatisfy({ alphabet.letters.contains($0) }) else { return nil }
         return Login.Code(text: text)
     }
 

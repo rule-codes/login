@@ -14,7 +14,7 @@
             var requests = 1
             var failures = 0
             if let existing {
-                let since = asked.moment - existing.issued
+                let since = max(asked.moment - existing.issued, .zero)
                 if since < policy.gap { return .wait(policy.gap - since) }
                 if let limit = policy.window, asked.moment - existing.window < limit.span {
                     guard existing.requests < Int(clamping: limit.requests) else { return .limited }
@@ -27,7 +27,7 @@
                 address: address,
                 digest: digest,
                 issued: asked.moment,
-                expires: asked.moment + policy.lifetime,
+                expires: asked.moment.advanced(clamping: policy.lifetime),
                 attempts: 0,
                 window: window,
                 requests: requests,

@@ -82,8 +82,31 @@
         }
 
         @Test
+        func `a request that seems to come before the last one waits the whole gap, however long`() async throws {
+            let gap = Duration(attoseconds: .max)
+            let policy = Login.Code.Policy(alphabet: .digits, length: 6, lifetime: .seconds(600), gap: gap)
+            let store = try await Self.store(policy)
+            let address = try Email.Address("ada@example.org")
+            let code = try #require(policy.code("111111"))
+            let moment = Time.Instant(secondsSinceUnixEpoch: 1_800_000_000)
+            #expect(try await store.issue(code, to: address, at: moment) == .issued)
+            #expect(try await store.issue(code, to: address, at: moment - .seconds(10)) == .wait(gap))
+        }
+
+        @Test
+        func `a code whose lifetime is no whole number of nanoseconds can be issued and redeemed`() async throws {
+            let policy = Login.Code.Policy(alphabet: .digits, length: 6, lifetime: .seconds(600) + Duration(attoseconds: 1))
+            let store = try await Self.store(policy)
+            let address = try Email.Address("ada@example.org")
+            let code = try #require(policy.code("111111"))
+            let moment = Time.Instant(secondsSinceUnixEpoch: 1_800_000_000)
+            #expect(try await store.issue(code, to: address, at: moment) == .issued)
+            #expect(try await store.redeem(code, for: address, at: moment + .seconds(599)) == .redeemed)
+        }
+
+        @Test
         func `a database without the code table is reported as unavailable`() async throws {
-            let policy = Login.Code.Policy(alphabet: Array("0123456789"), length: 6, lifetime: .seconds(600))
+            let policy = Login.Code.Policy(alphabet: .digits, length: 6, lifetime: .seconds(600))
             let store = Login.Code.Store(database: try SQLite.Database(), policy: policy)
             let address = try Email.Address("ada@example.org")
             await #expect(throws: Login.Code.Store.Failure.unavailable) {

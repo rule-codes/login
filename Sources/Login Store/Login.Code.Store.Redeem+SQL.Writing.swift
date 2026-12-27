@@ -9,7 +9,7 @@
         public static func answer(_ asked: Input, _ connection: borrowing some SQL.Connection, in policy: Login.Code.Policy) throws(ISO.`9075`.`3`.Error) -> Login.Code.Redemption {
             let address = asked.address.address.lowercased()
             let digest = policy.digest(asked.code, for: asked.address)
-            guard let row = try Login.Code.Record.where({ $0.address.eq(address) }).fetch.one(connection),
+            guard let row = try Login.Code.Record.where({ $0.address.eq(address) }).held().fetch.one(connection),
                 asked.moment < row.expires
             else { return .refused }
             if let attempts = policy.attempts, row.attempts >= Int(clamping: attempts) { return .refused }
@@ -17,11 +17,10 @@
                 return .refused
             }
             guard row.digest == digest else {
-                let (attempts, failures) = (row.attempts + 1, row.failures + 1)
                 try Login.Code.Record.where { $0.address.eq(address) }
                     .update {
-                        $0.attempts = attempts
-                        $0.failures = failures
+                        $0.attempts += 1
+                        $0.failures += 1
                     }
                     .execute(connection)
                 return .refused
