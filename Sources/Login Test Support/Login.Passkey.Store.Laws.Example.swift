@@ -1,4 +1,5 @@
 #if Passkey
+    internal import Byte_Test_Support
     internal import Login
     internal import Login_Passkey
 
@@ -69,10 +70,12 @@
             )
         }
 
-        static var signature: [UInt8] {
-            bytes(
-                "3046022100f50a4e2e4409249c4a853ba361282f09841df4dd4547a13a87780218deffcd380221008480ac0f0b93538174f575bf11a1dd5d78c6e486"
-                    + "013f937295ea13653e331e87"
+        static var signature: [Byte] {
+            [Byte](
+                bitPatterns: bytes(
+                    "3046022100f50a4e2e4409249c4a853ba361282f09841df4dd4547a13a87780218deffcd380221008480ac0f0b93538174f575bf11a1dd5d78c6e486"
+                        + "013f937295ea13653e331e87"
+                )
             )
         }
     }

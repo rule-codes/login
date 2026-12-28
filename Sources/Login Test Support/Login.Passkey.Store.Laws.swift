@@ -1,4 +1,5 @@
 #if Passkey
+    internal import Byte_Test_Support
     public import Login
     public import Login_Passkey
 
@@ -61,7 +62,7 @@
 
         static func assertion(
             client: [UInt8] = Example.authenticationClient,
-            signature: [UInt8] = Example.signature,
+            signature: [Byte] = Example.signature,
             user: [UInt8]? = nil
         ) -> Login.Passkey.Assertion {
             Login.Passkey.Assertion(

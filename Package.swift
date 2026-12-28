@@ -128,6 +128,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Login"),
                 .target(name: "Login Passkey"),
+                .product(name: "Byte Test Support", package: "byte"),
             ]
         ),
         .testTarget(

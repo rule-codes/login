@@ -19,8 +19,8 @@
     }
 
     extension Login.Passkey.Challenge.Record {
-        static func take(_ bytes: [UInt8], _ connection: borrowing some SQL.Connection) throws(ISO.`9075`.`3`.Error) -> Self? {
-            let digest = NIST.FIPS.`180`.SHA256.digest(bytes.map(Byte.init(bitPattern:)))
+        static func take(_ bytes: [Byte], _ connection: borrowing some SQL.Connection) throws(ISO.`9075`.`3`.Error) -> Self? {
+            let digest = NIST.FIPS.`180`.SHA256.digest(bytes)
             return try Self.where { $0.digest.eq(digest) }.delete().returning(\.self).fetch.one(connection)
         }
     }

@@ -29,7 +29,7 @@
             else { return false }
             let id = Login.Passkey.Record.text(asked.assertion.credential)
             guard let row = try Login.Passkey.Record.owned(id, by: asked.account.description).fetch.one(connection), !row.flagged,
-                let key = [Byte](hexEncoded: row.key)?.map(\.underlying),
+                let key = [Byte](hexEncoded: row.key),
                 let aaguid = W3C.WebAuthn.AAGUID(hex: row.aaguid)
             else { return false }
             let credential = W3C.WebAuthn.Credential(
