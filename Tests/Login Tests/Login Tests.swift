@@ -1,4 +1,5 @@
 import Login
+import Random
 import Testing
 
 #if Authenticator
@@ -27,7 +28,7 @@ struct `Login Tests` {
 
     @Test
     func `a pending sign-in completes with a second factor from the same browser in time`() throws {
-        var generator = Generator(seed: 2)
+        var generator = Random.Splitmix64(seed: 2)
         let browser = Secret(using: &generator)
         let first = Login.Proof(.emailCode, at: Self.at(1000))
         let (token, pending) = Login.Pending.begin(after: first, browser: browser, using: &generator)
@@ -41,7 +42,7 @@ struct `Login Tests` {
 
     @Test
     func `a pending sign-in is refused when late, from another browser, with another token, or worn out`() {
-        var generator = Generator(seed: 3)
+        var generator = Random.Splitmix64(seed: 3)
         let browser = Secret(using: &generator)
         let other = Secret(using: &generator)
         let first = Login.Proof(.provider, at: Self.at(0))
@@ -70,7 +71,7 @@ struct `Login Tests` {
 
     @Test
     func `a first factor does not complete a pending sign-in`() {
-        var generator = Generator(seed: 4)
+        var generator = Random.Splitmix64(seed: 4)
         let browser = Secret(using: &generator)
         let (_, pending) = Login.Pending.begin(
             after: Login.Proof(.emailCode, at: Self.at(0)),
@@ -126,7 +127,7 @@ struct `Login Tests` {
     #if Passkey
         @Test
         func `a passkey challenge is live for five minutes and matches only its own secret`() throws {
-            var generator = Generator(seed: 5)
+            var generator = Random.Splitmix64(seed: 5)
             let (secret, challenge) = Login.Passkey.Challenge.issue(at: Self.at(50), using: &generator)
             try challenge.check(secret, at: Self.at(349))
             #expect(throws: Login.Passkey.Challenge.Error.expired) { try challenge.check(secret, at: Self.at(350)) }
@@ -137,7 +138,7 @@ struct `Login Tests` {
 
         @Test
         func `passkey creation options name the account and its challenge, and exclude the passkeys it holds`() throws {
-            var generator = Generator(seed: 9)
+            var generator = Random.Splitmix64(seed: 9)
             let challenge = Secret(using: &generator)
             let account = try Email.Account("alice@example.com")
             let held = Login.Passkey.Entry(
@@ -168,7 +169,7 @@ struct `Login Tests` {
 
     @Test
     func `ten recovery codes, each usable once, typed loosely`() throws {
-        var generator = Generator(seed: 6)
+        var generator = Random.Splitmix64(seed: 6)
         let (codes, stored) = Login.Recovery.Codes.generate(using: &generator)
         #expect(codes.count == 10)
         #expect(Set(codes).count == 10)
@@ -216,7 +217,7 @@ struct `Login Tests` {
 
         @Test
         func `enrolment makes a 20-byte secret`() throws {
-            var generator = Generator(seed: 7)
+            var generator = Random.Splitmix64(seed: 7)
             let app = try Login.Authenticator.App.enroll(using: &generator)
             #expect(app.secret.count == 20)
         }
@@ -266,7 +267,7 @@ struct `Login Tests` {
     @Test
     func `a code is drawn from its policy's alphabet and read back loosely`() throws {
         let policy = Login.Code.Policy(alphabet: .letters, length: 6, lifetime: .seconds(600))
-        var generator = Generator(seed: 8)
+        var generator = Random.Splitmix64(seed: 8)
         let code = policy.draw(using: &generator)
         #expect(code.text.count == 6)
         #expect(code.text.allSatisfy { policy.alphabet.letters.contains($0) })
@@ -294,7 +295,7 @@ struct `Login Tests` {
 
     @Test
     func `a sign-in begun at the last moment that time can state expires at that moment`() {
-        var generator = Generator(seed: 10)
+        var generator = Random.Splitmix64(seed: 10)
         let last = Self.at(.max).advanced(clamping: .seconds(1))
         let browser = Secret(using: &generator)
         let (_, pending) = Login.Pending.begin(after: Login.Proof(.emailCode, at: last), browser: browser, using: &generator)

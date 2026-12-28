@@ -44,6 +44,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso-9075-3", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/nist-fips-180", branch: "main"),
         .package(url: "https://github.com/rule-codes/nist-sp-800-63b", branch: "main"),
+        .package(url: "https://github.com/rule-codes/random", branch: "main"),
         .package(url: "https://github.com/rule-codes/secret", branch: "main"),
         .package(url: "https://github.com/rule-codes/sql", branch: "main", traits: ["NIST_FIPS_180", "Interface"]),
         .package(url: "https://github.com/rule-codes/sqlite", branch: "main", traits: ["SQL"]),
@@ -142,6 +143,7 @@ let package = Package(
                 .product(name: "Google Key Uri Format", package: "google-key-uri-format", condition: .when(traits: ["Authenticator"])),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["Provider"])),
                 .product(name: "IETF RFC 6749", package: "ietf-rfc-6749", condition: .when(traits: ["Provider"])),
+                .product(name: "Random", package: "random"),
             ]
         ),
         .testTarget(
