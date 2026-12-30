@@ -2,31 +2,20 @@ internal import Byte
 public import Cardinal
 public import Email
 public import NIST_FIPS_180
+import Product_Macro
 
 extension Login.Code {
+    @Memberwise
     public struct Policy: Hashable, Sendable {
         public let alphabet: Alphabet
         public let length: Cardinal
         public let lifetime: Duration
+        @Default(Duration.zero)
         public let gap: Duration
+        @Default(nil)
         public let attempts: Cardinal?
+        @Default(nil)
         public let window: Window?
-
-        public init(
-            alphabet: Alphabet,
-            length: Cardinal,
-            lifetime: Duration,
-            gap: Duration = .zero,
-            attempts: Cardinal? = nil,
-            window: Window? = nil
-        ) {
-            self.alphabet = alphabet
-            self.length = length
-            self.lifetime = lifetime
-            self.gap = gap
-            self.attempts = attempts
-            self.window = window
-        }
     }
 }
 
