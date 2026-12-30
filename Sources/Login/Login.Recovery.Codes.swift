@@ -22,7 +22,7 @@ extension Login.Recovery.Codes {
         for _ in 0..<count {
             let bytes = [Byte].random(count: 10, using: &generator)
             let letters = IETF.RFC.`4648`.Base32.encode(bytes, padding: .omitted)
-            let text = String(decoding: letters.map(\.underlying), as: UTF8.self).lowercased()
+            let text = String(decoding: letters.map { $0.underlying }, as: UTF8.self).lowercased()
             var code = ""
             for (place, letter) in text.enumerated() {
                 if place > 0 && place.isMultiple(of: 4) { code.append("-") }
