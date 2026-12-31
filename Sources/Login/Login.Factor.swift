@@ -1,7 +1,7 @@
 public import NIST_SP_800_63B
 
 extension Login {
-    @frozen public enum Factor: String, Hashable, Sendable, CaseIterable {
+    @frozen public enum Factor: String, Hashable, CaseIterable {
         case emailCode = "email-code"
         case provider
         case passkey

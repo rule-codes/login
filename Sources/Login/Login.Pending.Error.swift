@@ -1,5 +1,5 @@
 extension Login.Pending {
-    public enum Error: Swift.Error, Hashable, Sendable {
+    public enum Error: Swift.Error, Hashable {
         case mismatch
         case binding
         case expired

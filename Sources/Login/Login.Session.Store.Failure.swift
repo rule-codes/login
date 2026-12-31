@@ -1,5 +1,5 @@
 extension Login.Session.Store {
-    @frozen public enum Failure: Swift.Error, Hashable, Sendable {
+    @frozen public enum Failure: Swift.Error, Hashable {
         case unavailable
     }
 }

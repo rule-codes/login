@@ -2,7 +2,7 @@
     public import Login
 
     extension Login.Provider {
-        @frozen public enum PKCE: Hashable, Sendable {
+        @frozen public enum PKCE: Hashable {
             case required
             case optional
         }

@@ -1,5 +1,5 @@
 extension Login {
-    @frozen public enum Requirement: String, Hashable, Sendable, CaseIterable {
+    @frozen public enum Requirement: String, Hashable, CaseIterable {
         case oneFactor = "one-factor"
         case secondFactor = "second-factor"
         case passkey
