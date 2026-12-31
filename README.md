@@ -1,26 +1,53 @@
 # login
 
-Logging people in: factors, step-up, pending second factors, email codes, sessions, passkeys and their stores.
+Logging people in: factors, step-up, pending second factors, email codes and their store.
 
 Class: composition.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/login", branch: "main")`
 - `.product(name: "Login", package: "login")`
-- `.product(name: "Login Store", package: "login")`
+- `.product(name: "Login Authenticator", package: "login")`, which needs `traits: ["Authenticator"]` on the `.package` line
+- `.product(name: "Login Passkey", package: "login")`, which needs `traits: ["Passkey"]` on the `.package` line
+- `.product(name: "Login Provider", package: "login")`, which needs `traits: ["Provider"]` on the `.package` line
+- `.product(name: "Login Store", package: "login")`, which needs `traits: ["Store"]` on the `.package` line
 - `.product(name: "Login Test Support", package: "login")`
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Path` here has the same name as the one of mxcl/path.swift; to use both, write:
+
+`.product(name: "Path", package: "path.swift", moduleAliases: ["Path": "MXPath"])`
+
+Module `Path` here has the same name as the one of mxcl/swift-sh, and no alias is known to build both into one app.
+
+Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
+
+`.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
 - `Login` (library)
+- `Login Authenticator` (library)
+- `Login Passkey` (library)
+- `Login Provider` (library)
 - `Login Store` (library)
 - `Login Test Support` (library)
 
 ## Traits
 
+- `Authenticator`
+- `Passkey`
+- `Provider`
 - `Store`
 
 ## Platforms
@@ -36,9 +63,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### Login
 
 - `Login` (enum)
-- `Login.Authenticator` (enum)
-- `Login.Authenticator.App` (struct)
 - `Login.Code` (struct)
+- `Login.Code.Alphabet` (struct)
 - `Login.Code.Issue` (enum)
 - `Login.Code.Policy` (struct)
 - `Login.Code.Policy.Window` (struct)
@@ -49,26 +75,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Login.Factor` (enum)
 - `Login.Grant` (struct)
 - `Login.Passkey` (enum)
-- `Login.Passkey.Assertion` (struct)
-- `Login.Passkey.Attestation` (struct)
-- `Login.Passkey.Backup` (struct)
-- `Login.Passkey.Challenge` (struct)
-- `Login.Passkey.Challenge.Error` (enum)
-- `Login.Passkey.Entry` (struct)
 - `Login.Passkey.Policy` (enum)
-- `Login.Passkey.Store` (struct)
-- `Login.Passkey.Store.Failure` (enum)
-- `Login.Passkey.Store.Interface` (protocol)
 - `Login.Pending` (struct)
 - `Login.Pending.Error` (enum)
 - `Login.Proof` (struct)
-- `Login.Provider` (struct)
-- `Login.Provider.Credentials` (enum)
-- `Login.Provider.Endpoint` (struct)
-- `Login.Provider.Exchange` (struct)
-- `Login.Provider.PKCE` (enum)
-- `Login.Provider.Profile` (struct)
-- `Login.Provider.Subject` (struct)
 - `Login.Reauthentication` (struct)
 - `Login.Recovery` (enum)
 - `Login.Recovery.Codes` (struct)
@@ -78,6 +88,38 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Login.Session.Store` (struct)
 - `Login.Session.Store.Failure` (enum)
 - `Login.Session.Store.Interface` (protocol)
+
+### Login_Authenticator
+
+- `Login.Authenticator` (enum)
+- `Login.Authenticator.App` (struct)
+
+### Login_Passkey
+
+- `Login.Passkey.Assertion` (struct)
+- `Login.Passkey.Attestation` (struct)
+- `Login.Passkey.Backup` (struct)
+- `Login.Passkey.Challenge` (struct)
+- `Login.Passkey.Challenge.Error` (enum)
+- `Login.Passkey.Entry` (struct)
+- `Login.Passkey.Store` (struct)
+- `Login.Passkey.Store.Failure` (enum)
+- `Login.Passkey.Store.Interface` (protocol)
+
+### Login_Provider
+
+- `Login.Provider` (struct)
+- `Login.Provider.Credentials` (enum)
+- `Login.Provider.Endpoint` (struct)
+- `Login.Provider.Exchange` (struct)
+- `Login.Provider.Name` (struct)
+- `Login.Provider.PKCE` (enum)
+- `Login.Provider.Profile` (struct)
+- `Login.Provider.Subject` (struct)
+
+### Login_Store
+
+- `Login.Code.Store.Context` (typealias)
 
 ### Login_Test_Support
 
