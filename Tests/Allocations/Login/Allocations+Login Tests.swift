@@ -2,23 +2,12 @@
     import Benchmark
     import Cardinal
     import Email
-    import NIST_FIPS_180
     import Login
+    import NIST_FIPS_180
+    import Random
     import Secret
     import Testing
     import Time
-
-    struct Counted: RandomNumberGenerator {
-        var state: UInt64 = 7
-
-        mutating func next() -> UInt64 {
-            state &+= 0x9e37_79b9_7f4a_7c15
-            var z = state
-            z = (z ^ (z >> 30)) &* 0xbf58_476d_1ce4_e5b9
-            z = (z ^ (z >> 27)) &* 0x94d0_49bb_1331_11eb
-            return z ^ (z >> 31)
-        }
-    }
 
     extension Allocations {
         static var instant: Time.Instant { Time.Instant(secondsSinceUnixEpoch: 1000) }
@@ -28,7 +17,7 @@
         }
 
         static var digest: NIST.FIPS.`180`.Digest {
-            var generator = Counted()
+            var generator = Random.Splitmix64(seed: 7)
             return Secret(using: &generator).digest
         }
 
@@ -103,7 +92,7 @@
 
         @Test
         func `Login.Pending.begin(after:browser:using:) draws a secret`() {
-            var generator = Counted()
+            var generator = Random.Splitmix64(seed: 7)
             let browser = Secret(using: &generator)
             let proof = Self.proof
             Self.record("Login.Pending.begin(after:browser:using:)", expected: 1) {
@@ -113,7 +102,7 @@
 
         @Test
         func `Login.Pending.check(_:browser:at:) compares digests`() {
-            var generator = Counted()
+            var generator = Random.Splitmix64(seed: 7)
             let browser = Secret(using: &generator)
             let (secret, pending) = Login.Pending.begin(after: Self.proof, browser: browser, using: &generator)
             Self.record("Login.Pending.check(_:browser:at:)", expected: 0) {
@@ -125,7 +114,7 @@
 
         @Test
         func `Login.Pending.fail() lowers the count`() {
-            var generator = Counted()
+            var generator = Random.Splitmix64(seed: 7)
             var (_, pending) = Login.Pending.begin(after: Self.proof, browser: Secret(using: &generator), using: &generator)
             Self.record("Login.Pending.fail()", expected: 0) {
                 pending.fail()
@@ -134,7 +123,7 @@
 
         @Test
         func `Login.Pending.complete(with:) makes a grant`() {
-            var generator = Counted()
+            var generator = Random.Splitmix64(seed: 7)
             let (_, pending) = Login.Pending.begin(after: Self.proof, browser: Secret(using: &generator), using: &generator)
             let second = Self.proof
             Self.record("Login.Pending.complete(with:)", expected: 1) {
@@ -154,7 +143,7 @@
 
         @Test
         func `Login.Recovery.Codes.generate(using:) makes ten codes`() {
-            var generator = Counted()
+            var generator = Random.Splitmix64(seed: 7)
             Self.record("Login.Recovery.Codes.generate(using:)", expected: 116) {
                 Benchmark.consume(Login.Recovery.Codes.generate(using: &generator))
             }
@@ -162,7 +151,7 @@
 
         @Test
         func `Login.Recovery.Codes.redeem(_:) removes a digest`() {
-            var generator = Counted()
+            var generator = Random.Splitmix64(seed: 7)
             let (codes, stored) = Login.Recovery.Codes.generate(using: &generator)
             let code = codes[0]
             Self.record("Login.Recovery.Codes.redeem(_:)", expected: 4) {
@@ -180,7 +169,7 @@
 
         @Test
         func `Login.Code.Policy.draw(using:) draws a code`() {
-            var generator = Counted()
+            var generator = Random.Splitmix64(seed: 7)
             let policy = Self.policy
             Self.record("Login.Code.Policy.draw(using:)", expected: 0) {
                 Benchmark.consume(policy.draw(using: &generator))
