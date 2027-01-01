@@ -50,6 +50,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/sqlite", branch: "main", traits: ["SQL"]),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/w3c-webauthn", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -160,6 +161,7 @@ let package = Package(
                 .product(name: "SQL Migrations", package: "sql", condition: .when(traits: ["Store"])),
                 .product(name: "SQLite", package: "sqlite", condition: .when(traits: ["Store"])),
                 .product(name: "SQLite SQL", package: "sqlite", condition: .when(traits: ["Store"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions", condition: .when(traits: ["Store"])),
             ]
         ),
     ],

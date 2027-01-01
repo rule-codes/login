@@ -8,9 +8,10 @@
     import SQL_Migrations
     import SQLite
     import SQLite_SQL
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `Login.Session.Store Tests` {
         static let make: Login.Session.Store.Laws.Make = { () throws(Login.Session.Store.Failure) in
             do {
