@@ -1,4 +1,5 @@
 #if Passkey
+    public import Byte
     public import Email_Account
     public import Login
     public import Secret
@@ -11,7 +12,7 @@
             challenge: Secret,
             excluding held: [Login.Passkey.Entry],
             relyingParty: W3C.WebAuthn.RelyingParty
-        ) throws(W3C.WebAuthn.CreationOptions.Error) -> [UInt8] {
+        ) throws(W3C.WebAuthn.CreationOptions.Error) -> [Byte] {
             try W3C.WebAuthn.CreationOptions(
                 relyingParty: relyingParty,
                 userID: handle,
@@ -25,7 +26,7 @@
         public static func request(
             challenge: Secret,
             relyingParty: W3C.WebAuthn.RelyingParty
-        ) throws(W3C.WebAuthn.RequestOptions.Error) -> [UInt8] {
+        ) throws(W3C.WebAuthn.RequestOptions.Error) -> [Byte] {
             try W3C.WebAuthn.RequestOptions(relyingParty: relyingParty, challenge: challenge.bytes).json
         }
     }
