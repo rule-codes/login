@@ -195,7 +195,7 @@ struct `Login Tests` {
     #if Authenticator
         @Test
         func `the authenticator app accepts RFC 6238 codes once, one step either side`() throws {
-            let app = try Login.Authenticator.App(secret: Array("12345678901234567890".utf8).map(Byte.init(bitPattern:)))
+            let app = try Login.Authenticator.App(secret: [Byte](utf8: "12345678901234567890"))
             #expect(app.verify("287082", at: Self.at(59), after: nil) == 1)
             #expect(app.verify("287 082", at: Self.at(59), after: nil) == 1)
             #expect(app.verify("287082", at: Self.at(59), after: 1) == nil)
@@ -207,7 +207,7 @@ struct `Login Tests` {
 
         @Test
         func `the authenticator app's address is the Key Uri Format`() throws {
-            let app = try Login.Authenticator.App(secret: Array("12345678901234567890".utf8).map(Byte.init(bitPattern:)))
+            let app = try Login.Authenticator.App(secret: [Byte](utf8: "12345678901234567890"))
             #expect(
                 try app.key(issuer: "Example Co", account: "ada@example.org").text
                     == "otpauth://totp/Example%20Co:ada%40example.org?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
